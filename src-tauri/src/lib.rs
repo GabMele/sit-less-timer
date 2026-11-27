@@ -3,7 +3,7 @@ use std::time::Duration;
 use tauri::{Emitter, LogicalSize, Manager, Monitor, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 
-// First-launch window size: 10% above the minimum (198x252).
+// First-launch window size (the minimum is 178x227, see tauri.conf.json).
 // The width/height in tauri.conf.json are not applied on Windows (the OS default size is used),
 // so the size is set explicitly, but only when there is no saved window state yet.
 // After that the window-state plugin restores whatever size the user chose.

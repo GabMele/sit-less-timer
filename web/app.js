@@ -10,7 +10,8 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
-  const DEF = { duration: 25, presets: [25, 55], sound: 'chimes', volume: 0.7, reps: 10, every: 3, onTop: false, keep: 30, theme: 'system', accent: 'teal', mode: 'up', dayStart: 4, dayEnd: 4, autoResume: false, idleMin: 5, promptH: 'right', promptV: 'bottom', promptSound: true, promptSoundId: 'flute' };
+  const DEF = { duration: 25, presets: [25, 55], sound: 'chimes', volume: 0.7, reps: 10, every: 3, onTop: true, keep: 30, absence: 4, theme: 'system', accent: 'teal', mode: 'up', dayStart: 4, dayEnd: 4, autoResume: true, idleMin: 5, promptH: 'right', promptV: 'bottom', promptSound: true, promptSoundId: 'flute' };
+  const firstRun = localStorage.getItem('timer.settings') === null;   // very first launch: defaults apply and launch at login is switched on
   const S = { ...DEF, ...store.get('timer.settings', {}) };
   if (S.sound !== 'custom' && !Sounds.list.some((x) => x.id === S.sound)) S.sound = DEF.sound;   // sound removed in a previous version
   // migration: the old default presets (27, 52) become the new ones (25, 55)
@@ -39,6 +40,7 @@
   // exactly two quick durations (first / second)
   if (!Array.isArray(S.presets)) S.presets = DEF.presets;
   S.presets = [0, 1].map((i) => clamp(Math.round(Number(S.presets[i])) || DEF.presets[i], 1, 600));
+  S.absence = [1, 2, 3, 4, 6, 8, 12].includes(Number(S.absence)) ? Number(S.absence) : DEF.absence;   // hours: a longer break is an absence
   S.idleMin = Number.isFinite(Number(S.idleMin)) ? clamp(Math.round(Number(S.idleMin)), 0, 999) : DEF.idleMin;
   if (!['left', 'center', 'right'].includes(S.promptH)) S.promptH = DEF.promptH;
   if (!['top', 'middle', 'bottom'].includes(S.promptV)) S.promptV = DEF.promptV;
@@ -160,7 +162,9 @@
     const [ds, de] = dayBounds(off);
     const all = L.segs.slice();
     if (L.open) all.push({ t: L.open.t, s: L.open.s, e: Date.now() });
-    const r = all.map((x) => ({ t: x.t, s: Math.max(x.s, ds), e: Math.min(x.e, de) })).filter((x) => x.e > x.s);
+    // a break longer than the absence limit (settings) means the user was away: it is not counted at all
+    const absMs = S.absence * 3600e3;
+    const r = all.filter((x) => x.t !== 'p' || x.e - x.s <= absMs).map((x) => ({ t: x.t, s: Math.max(x.s, ds), e: Math.min(x.e, de) })).filter((x) => x.e > x.s);
     // breaks count only between the first start and the last activity of the day, whatever their length;
     // the break in progress counts live while the timer is paused
     const first = r.findIndex((x) => x.t === 'a');
@@ -289,17 +293,40 @@
   });
   dayTl.addEventListener('mouseleave', () => { dayTip.style.display = 'none'; });
 
+  // same hint on the per-day bars of the statistics tab (views are rebuilt on every render)
+  const sumViews = {};
+  const sumBodyEl = $('#sumBody');
+  sumBodyEl.addEventListener('mousemove', (e) => {
+    const bar = e.target.closest && e.target.closest('.day .tl');
+    const v = bar && sumViews[bar.dataset.o];
+    if (!v) { dayTip.style.display = 'none'; return; }
+    const r = bar.getBoundingClientRect();
+    const at = v.t0 + ((e.clientX - r.left) / r.width) * v.span;
+    const seg = v.segs.find((x) => at >= x.s && at <= x.e);
+    dayTip.textContent = seg ? `${hhmm(seg.s)} – ${hhmm(seg.e)} · ${fmtDur(seg.e - seg.s)}` : hhmm(at);
+    dayTip.className = seg ? seg.t : '';
+    dayTip.style.display = 'block';
+    const w = dayTip.offsetWidth;
+    dayTip.style.left = Math.max(4, Math.min(e.clientX - w / 2, window.innerWidth - w - 4)) + 'px';
+    dayTip.style.top = (r.top - dayTip.offsetHeight - 6) + 'px';
+  });
+  sumBodyEl.addEventListener('mouseleave', () => { dayTip.style.display = 'none'; });
+
+  // fixed scale of the daily bar for the day `off` days ago (shared by the dial bar and the statistics rows)
+  function dayScale(off, st) {
+    const [t0, de] = dayBounds(off);
+    let t1 = t0 + (((S.dayEnd - S.dayStart + 24) % 24) || 24) * 3600e3;
+    const lastEnd = st.segs.length ? st.segs[st.segs.length - 1].e : 0;
+    if (lastEnd > t1) { const d = new Date(lastEnd); d.setMinutes(0, 0, 0); t1 = Math.min(d.getTime() + 3600e3, de); }
+    return { t0, t1, span: t1 - t0 };
+  }
+
   function drawDay() {
     const sec = Math.floor(Date.now() / 1000);
     if (sec === lastDaySec) return;
     lastDaySec = sec;
     const st = stats(0);
-    const [ds, de] = dayBounds(0);
-    const t0 = ds;
-    let t1 = ds + (((S.dayEnd - S.dayStart + 24) % 24) || 24) * 3600e3;
-    const lastEnd = st.segs.length ? st.segs[st.segs.length - 1].e : 0;
-    if (lastEnd > t1) { const d = new Date(lastEnd); d.setMinutes(0, 0, 0); t1 = Math.min(d.getTime() + 3600e3, de); }
-    const span = t1 - t0;
+    const { t0, t1, span } = dayScale(0, st);
     dayView = { t0, span, segs: st.segs };
     let tl = '', tot = '';
     if (st.segs.length) {
@@ -383,7 +410,28 @@
   // One redraw every 500 ms, aligned to the moment the displayed second changes (so the digits are never late).
   // Events (start, pause, settings...) call tick() directly, so they still update the display immediately.
   // TODO: measure CPU at 200 ms vs 1 s (see TODO.md) before deciding the final interval.
+  // PC sleep / modern standby: no code runs while the machine sleeps, but Date.now() keeps going, so a running timer
+  // would count the whole night as work. The loop ticks every 500 ms (at most ~60 s when the window is throttled in
+  // the background): a longer gap means the machine was asleep. The timer then pauses retroactively from the last
+  // tick, so the sleep counts as a break, and the first input resumes it (like an inactivity pause).
+  const SLEEP_GAP = 120000;
+  let lastLoopAt = Date.now();
+  // new day (configured start hour): a paused timer goes back to idle, so the dial and the break counter start from zero.
+  // A running timer is left alone (late-night work); the statistics are split at the day start anyway.
+  let dayKey = dayBounds(0)[0], dayKeyStart = S.dayStart;
+  function checkClock() {
+    const now = Date.now();
+    if (now - lastLoopAt > SLEEP_GAP && status === 'running') { pause(lastLoopAt); pausedByIdle = true; }
+    lastLoopAt = now;
+    const k = dayBounds(0)[0];
+    if (S.dayStart === dayKeyStart && k > dayKey && status === 'paused') {
+      acc = 0; alertIdx = 0; pausedByIdle = false;
+      setStatus('idle');
+    }
+    dayKey = k; dayKeyStart = S.dayStart;
+  }
   (function loop() {
+    checkClock();
     tick();
     const phase = status === 'running' ? elapsedMs() % 500 : Date.now() % 500;
     setTimeout(loop, 500 - phase + 15);
@@ -436,6 +484,44 @@
     S.duration = clamp(v, 1, 600);
     saveS(); syncAlertIdx(); markChips(); lastProg = ''; tick();
   }
+  // drag the goal triangle around the dial to set the duration (1 min steps); the angle is unwrapped so that
+  // crossing 12 o'clock moves to the next / previous hour lap
+  (() => {
+    const dial = $('#dial'), stage = $('#stage');
+    const geom = (e) => {
+      const r = dial.getBoundingClientRect(), sc = Math.min(r.width, r.height) / 208;
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      return { rad: Math.hypot(dx, dy) / sc, ang: (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360 };
+    };
+    const markAngle = () => ((S.duration - (Math.ceil(S.duration / 60) - 1) * 60) * 6) % 360;
+    const near = (e) => {
+      if (e.target.closest('button, input, a, select')) return false;
+      const g = geom(e);
+      if (g.rad < 78 || g.rad > 104) return false;
+      const d = Math.abs(((g.ang - markAngle() + 540) % 360) - 180);
+      return d <= 9;
+    };
+    let drag = null;
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || !near(e)) return;
+      e.preventDefault();
+      stage.setPointerCapture(e.pointerId);
+      drag = { id: e.pointerId, prev: geom(e).ang, startT: S.duration, acc: 0 };
+      stage.style.cursor = 'grabbing';
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!drag) { stage.style.cursor = near(e) ? 'grab' : ''; return; }
+      if (e.pointerId !== drag.id) return;
+      const a = geom(e).ang;
+      drag.acc += ((a - drag.prev + 540) % 360) - 180;
+      drag.prev = a;
+      const v = clamp(Math.round(drag.startT + drag.acc / 6), 1, 600);
+      if (v !== S.duration) setDuration(v);
+    });
+    const end = (e) => { if (drag && e.pointerId === drag.id) { drag = null; stage.style.cursor = ''; } };
+    stage.addEventListener('pointerup', end);
+    stage.addEventListener('pointercancel', end);
+  })();
   // − / +: mousedown must not take focus from the field, otherwise editing closes
   for (const [id, d] of [['#durDec', -1], ['#durInc', 1]]) {
     const b = $(id);
@@ -645,7 +731,7 @@
   buildThemeOptions();
   sLang.addEventListener('change', () => {
     S.lang = sLang.value; saveS(); I18N.setLang(S.lang); I18N.apply();
-    buildSoundOptions(); buildKeepOptions(); buildThemeOptions(); buildModeOptions(); buildPromptOptions(); buildChips(); refreshToday(); tick();
+    buildSoundOptions(); buildKeepOptions(); buildAbsOptions(); buildThemeOptions(); buildModeOptions(); buildPromptOptions(); buildChips(); refreshToday(); tick();
     if (pSum.classList.contains('open')) renderSummary();
   });
   sSound.value = S.sound;
@@ -714,7 +800,11 @@
   if (window.native && native.getAutostart) {
     const sAuto = $('#sAuto');
     $('#rowAuto').hidden = false;
-    native.getAutostart().then((v) => { sAuto.checked = !!v; }).catch(() => { $('#rowAuto').hidden = true; });
+    native.getAutostart().then(async (v) => {
+      if (firstRun && !v) { try { await native.setAutostart(true); v = true; } catch {} }   // on by default, the user can switch it off
+      sAuto.checked = !!v;
+    }).catch(() => { $('#rowAuto').hidden = true; });
+    if (firstRun) saveS();   // remember that the first launch is done, so the choice is never forced again
     sAuto.addEventListener("change", () => {
       native.setAutostart(sAuto.checked).catch(() => { sAuto.checked = !sAuto.checked; });
     });
@@ -758,15 +848,23 @@
   const sKeep = $('#sKeep');
   function buildKeepOptions() {
     sKeep.innerHTML = '';
-    // values are days; shown as days up to 15 and as months from 30 (30 d = 1 month, 90 d = 3, 180 d = 6)
-    for (const d of [7, 15, 30, 90, 180]) {
+    // values are days; shown as days up to 15, as months from 30 (30 d = 1 month, 90 d = 3, 180 d = 6) and 365 d = 1 year
+    for (const d of [7, 15, 30, 90, 180, 365]) {
       const o = document.createElement('option'); o.value = d;
-      o.textContent = d < 30 ? t('days', d) : d === 30 ? t('month_1') : t('months', d / 30);
+      o.textContent = d < 30 ? t('days', d) : d === 30 ? t('month_1') : d === 365 ? t('year_1') : t('months', d / 30);
       sKeep.appendChild(o);
     }
     sKeep.value = S.keep;
   }
   buildKeepOptions();
+  const sAbs = $('#sAbs');
+  function buildAbsOptions() {
+    sAbs.innerHTML = '';
+    for (const h of [1, 2, 3, 4, 6, 8, 12]) { const o = document.createElement('option'); o.value = h; o.textContent = t('hours_n', h); sAbs.appendChild(o); }
+    sAbs.value = S.absence;
+  }
+  buildAbsOptions();
+  sAbs.addEventListener('change', () => { S.absence = Number(sAbs.value); saveS(); refreshToday(); if (pSum.classList.contains('open')) renderSummary(); });
   sKeep.addEventListener('change', () => { S.keep = Number(sKeep.value); saveS(); saveLog(); refreshToday(); });
   const sDayStart = $('#sDayStart'), sDayEnd = $('#sDayEnd');
   for (const sel of [sDayStart, sDayEnd]) {
@@ -792,6 +890,24 @@
 
   // summary
   const DAYF = { weekday: 'short', day: 'numeric', month: 'short' };
+  // list view: 'week' = calendar week Monday-Sunday (full rows), 'month' = calendar month 1..last day (compact rows:
+  // only the day bar). Oldest day first; days still to come are shown dimmed and empty.
+  // sumPage 0 is the current period, 1 the previous one, and so on (as far back as the kept history goes)
+  let sumView = 'week', sumPage = 0;
+  const DAY_MS = 86400e3;
+  const todayNoon = () => { const d = new Date(dayBounds(0)[0]); d.setHours(12, 0, 0, 0); return d; };   // today by the configured day start
+  // offsets (days ago, 0 = today, negative = future) of the days on the given page, oldest first
+  function periodOffsets(view, page) {
+    const d0 = todayNoon();
+    let first, count;
+    if (view === 'week') {
+      first = new Date(d0); first.setDate(first.getDate() - ((d0.getDay() + 6) % 7) - page * 7); count = 7;
+    } else {
+      first = new Date(d0.getFullYear(), d0.getMonth() - page, 1, 12);
+      count = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    }
+    return Array.from({ length: count }, (_, i) => { const d = new Date(first); d.setDate(d.getDate() + i); return Math.round((d0 - d) / DAY_MS); });
+  }
   function renderSummary() {
     const st = stats(0);
     const tot = Math.max(1, st.a + st.p);
@@ -811,20 +927,52 @@
     } else {
       h += `<p class="empty">${t('empty')}</p>`;
     }
-    const days = [0, 1, 2, 3, 4, 5, 6].map((o) => ({ o, ...stats(o) }));
-    const max = Math.max(1, ...days.map((d) => d.a + d.p));
-    h += `<div class="sub">${t('last7')}</div>`;
+    const compact = sumView === 'month';
+    const offs = periodOffsets(sumView, sumPage);
+    const days = offs.map((o) => ({ o, ...stats(o) }));
+    const d0 = todayNoon();
+    const dateOf = (o) => { const x = new Date(d0); x.setDate(x.getDate() - o); return x; };
+    const dmOf = (x) => `${String(x.getDate()).padStart(2, '0')}/${String(x.getMonth() + 1).padStart(2, '0')}`;
+    const label = compact
+      ? dateOf(offs[0]).toLocaleDateString(I18N.locale(), { month: 'long', year: 'numeric' })
+      : `${dmOf(dateOf(offs[0]))} – ${dmOf(dateOf(offs[offs.length - 1]))}`;
+    const canPrev = periodOffsets(sumView, sumPage + 1).some((o) => o <= S.keep);
+    const sel = `<span class="dsel" role="group">${['week', 'month'].map((v) => `<button type="button" data-v="${v}" class="${v === sumView ? 'on' : ''}" aria-pressed="${v === sumView}">${t(v === 'week' ? 'wk_btn' : 'mo_btn')}</button>`).join('')}</span>`;
+    const nav = `<span class="pnav"><button type="button" class="arrow" data-go="1" aria-label="${t('prev')}" title="${t('prev')}"${canPrev ? '' : ' disabled'}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="plab">${label}</span><button type="button" class="arrow" data-go="-1" aria-label="${t('next')}" title="${t('next')}"${sumPage ? '' : ' disabled'}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>${sumPage ? `<button type="button" data-go="0" class="now" title="${t('today')}">${t('today')}</button>` : ''}</span>`;
+    h += `<div class="sub big">${sel}${nav}<span class="lg" tabindex="0" role="button" aria-label="${t('legend')}"><span class="q">?</span><div class="legend">
+        <span class="k a"><b>${t('wt')}</b> ${t('wt_full')}</span><span class="k p"><b>${t('bt')}</b> ${t('bt_full')}</span>
+        <span><b>${t('nb')}</b> ${t('nb_full')}</span><span class="k a"><b>${t('mb')}</b> ${t('mb_full')}</span></div></span></div>`;
     for (const d of days) {
-      const date = new Date(); date.setDate(date.getDate() - d.o);
+      const date = dateOf(d.o);
       const wd = date.toLocaleDateString(I18N.locale(), { weekday: 'short' }).replace('.', '');
-      const dm = `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}`;
-      h += `<div class="day"><span>${d.o === 0 ? t('today') : `${wd} ${dm}`}</span>
-        <div class="bars"><i class="a" style="width:${(d.a / max) * 100}%"></i><i class="p" style="width:${(d.p / max) * 100}%"></i></div>
-        <small title="${t('act')} / ${t('brk')}">${fmtDur(d.a)} · ${fmtDur(d.p)}</small></div>`;
+      const dm = dmOf(date);
+      const sc = dayScale(d.o, d);
+      sumViews[d.o] = { t0: sc.t0, span: sc.span, segs: d.segs };
+      const tl =d.segs.map((x) => `<i class="${x.t}" style="left:${((x.s - sc.t0) / sc.span) * 100}%;width:${Math.max(((x.e - x.s) / sc.span) * 100, 0.3)}%"></i>`).join('');
+      const durs = (type) => d.segs.filter((x) => x.t === type).map((x) => x.e - x.s).sort((u, v) => u - v);
+      const median = (arr) => (arr.length ? (arr.length % 2 ? arr[(arr.length - 1) / 2] : (arr[arr.length / 2 - 1] + arr[arr.length / 2]) / 2) : 0);
+      const br = durs('p'), med = median(durs('a'));
+      h += `<div class="day${d.o < 0 ? ' future' : ''}${compact ? ' compact' : ''}${compact && date.getDay() === 0 ? ' sunrow' : ''}"><span${date.getDay() === 0 ? ' class="sun"' : ''}>${d.o === 0 ? t('today') : `${wd} ${dm}`}</span>
+        <div class="tl" data-o="${d.o}">${tl}</div>
+        ${compact ? '' : `<div class="dst">${[
+          ['a', t('wt'), fmtDur(d.a), t('wt_full'), d.a / 43200e3],
+          ['p', t('bt'), fmtDur(d.p), t('bt_full'), d.p / 43200e3],
+          ['p', t('nb'), br.length, t('nb_full'), br.length / 8],
+          ['a', t('mb'), med ? fmtDur(med) : '–', t('mb_full'), med / 7200e3],
+        ].map(([c, ab, v, full, f], i) => `<b class="${c}" title="${full}">${ab} ${v}` + (i === 2
+          ? `<em class="seg">${Array.from({ length: 10 }, (_, k) => `<i${k < br.length ? ' class="on"' : ''}></i>`).join('')}</em></b>`
+          : `<em><i style="width:${Math.min(1, f) * 100}%"></i></em></b>`)).join('')}</div>`}</div>`;
     }
-    h += `<p class="hint">${t('sum_hint')}</p>`;
+    h += `<p class="hint">${t('sum_hint', t('hours_n', S.absence))}</p>`;
     $('#sumBody').innerHTML = h;
   }
+  $('#sumBody').addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('.sub.big button');
+    if (!b || b.disabled) return;
+    if (b.dataset.v) { if (b.dataset.v !== sumView) { sumView = b.dataset.v; sumPage = 0; } }
+    else if (b.dataset.go !== undefined) sumPage = b.dataset.go === '0' ? 0 : Math.max(0, sumPage + Number(b.dataset.go));
+    renderSummary();
+  });
   setInterval(() => { if (pSum.classList.contains('open')) renderSummary(); }, 5000);
 
   /* ---------- CSV export ---------- */
