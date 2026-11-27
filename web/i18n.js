@@ -26,7 +26,7 @@ const I18N = (() => {
       left: 'mancano {0}', over: 'oltre +{0} · {1}',      today_none: 'Oggi: nessuna attività', today_fmt: 'Oggi {0} attivo · {1} pausa',
       tile_a: 'Tempo attivo', tile_p: 'In pausa', tile_max: 'Più lungo di fila', tile_n: 'Pause fatte',
       day: 'Giornata', empty: 'Nessuna attività registrata oggi. Avvia il timer!', last7: 'Ultimi 7 giorni',
-      today: 'Oggi', act: 'attivo', brk: 'pausa', wt: 'TL', bt: 'TP', wt_full: 'Tempo di lavoro', bt_full: 'Tempo di pausa', nb: 'NP', nb_full: 'Numero di pause', mb: 'ML', mb_full: 'Mediana dei periodi di lavoro', legend: 'Legenda', wk_btn: 'Settimana', mo_btn: 'Mese', prev: 'Precedente', next: 'Successivo', year_1: '1 anno',
+      today: 'Oggi', act: 'attivo', brk: 'pausa', wt: 'TL', bt: 'TP', wt_full: 'Tempo di lavoro', bt_full: 'Tempo di pausa', nb: 'NP', nb_full: 'Numero di pause', mb: 'PL', mb_full: 'Periodo di lavoro più lungo', del_day: 'Cancella i dati del giorno', del_day_q: "Cancellare i dati di {0}? Non si può annullare.", legend: 'Legenda', wk_btn: 'Settimana', mo_btn: 'Mese', prev: 'Precedente', next: 'Successivo', year_1: '1 anno',
       sum_hint: 'La pausa conta dal momento in cui fermi o metti in pausa il timer fino alla ripartenza (oltre {0} = assenza, non conteggiata).',
     },
     en: {
@@ -51,7 +51,7 @@ const I18N = (() => {
       left: '{0} left', over: 'over +{0} · {1}',      today_none: 'Today: no activity', today_fmt: 'Today {0} active · {1} break',
       tile_a: 'Active time', tile_p: 'On break', tile_max: 'Longest stretch', tile_n: 'Breaks taken',
       day: 'Day', empty: 'No activity recorded today. Start the timer!', last7: 'Last 7 days',
-      today: 'Today', act: 'active', brk: 'break', wt: 'WT', bt: 'BT', wt_full: 'Work time', bt_full: 'Break time', nb: 'NB', nb_full: 'Number of breaks', mb: 'MW', mb_full: 'Median work stretch', legend: 'Legend', wk_btn: 'Week', mo_btn: 'Month', prev: 'Previous', next: 'Next', year_1: '1 year',
+      today: 'Today', act: 'active', brk: 'break', wt: 'WT', bt: 'BT', wt_full: 'Work time', bt_full: 'Break time', nb: 'NB', nb_full: 'Number of breaks', mb: 'LW', mb_full: 'Longest work stretch', del_day: "Delete this day's data", del_day_q: "Delete the data of {0}? This cannot be undone.", legend: 'Legend', wk_btn: 'Week', mo_btn: 'Month', prev: 'Previous', next: 'Next', year_1: '1 year',
       sum_hint: 'A break counts from when you stop or pause the timer until you start again (over {0} = away, not counted).',
     },
     fr: {
@@ -76,7 +76,7 @@ const I18N = (() => {
       left: 'reste {0}', over: 'dépassé +{0} · {1}',      today_none: "Aujourd'hui : aucune activité", today_fmt: "Aujourd'hui {0} actif · {1} pause",
       tile_a: 'Temps actif', tile_p: 'En pause', tile_max: "Plus longue période", tile_n: 'Pauses faites',
       day: 'Journée', empty: "Aucune activité enregistrée aujourd'hui. Lancez le minuteur !", last7: '7 derniers jours',
-      today: "Aujourd'hui", act: 'actif', brk: 'pause', wt: 'TT', bt: 'TP', wt_full: 'Temps de travail', bt_full: 'Temps de pause', nb: 'NP', nb_full: 'Nombre de pauses', mb: 'MT', mb_full: 'Médiane des périodes de travail', legend: 'Légende', wk_btn: 'Semaine', mo_btn: 'Mois', prev: 'Précédent', next: 'Suivant', year_1: '1 an',
+      today: "Aujourd'hui", act: 'actif', brk: 'pause', wt: 'TT', bt: 'TP', wt_full: 'Temps de travail', bt_full: 'Temps de pause', nb: 'NP', nb_full: 'Nombre de pauses', mb: 'PT', mb_full: 'Plus longue période de travail', del_day: 'Supprimer les données du jour', del_day_q: "Supprimer les données de {0} ? Action irréversible.", legend: 'Légende', wk_btn: 'Semaine', mo_btn: 'Mois', prev: 'Précédent', next: 'Suivant', year_1: '1 an',
       sum_hint: "La pause compte à partir de l'arrêt ou de la mise en pause du minuteur jusqu'à la reprise (plus de {0} = absence, non comptée).",
     },
     es: {
@@ -101,7 +101,7 @@ const I18N = (() => {
       left: 'quedan {0}', over: 'pasado +{0} · {1}',      today_none: 'Hoy: sin actividad', today_fmt: 'Hoy {0} activo · {1} pausa',
       tile_a: 'Tiempo activo', tile_p: 'En pausa', tile_max: 'Racha más larga', tile_n: 'Pausas hechas',
       day: 'Jornada', empty: 'Sin actividad registrada hoy. ¡Inicia el temporizador!', last7: 'Últimos 7 días',
-      today: 'Hoy', act: 'activo', brk: 'pausa', wt: 'TT', bt: 'TP', wt_full: 'Tiempo de trabajo', bt_full: 'Tiempo de pausa', nb: 'NP', nb_full: 'Número de pausas', mb: 'MT', mb_full: 'Mediana de los periodos de trabajo', legend: 'Leyenda', wk_btn: 'Semana', mo_btn: 'Mes', prev: 'Anterior', next: 'Siguiente', year_1: '1 año',
+      today: 'Hoy', act: 'activo', brk: 'pausa', wt: 'TT', bt: 'TP', wt_full: 'Tiempo de trabajo', bt_full: 'Tiempo de pausa', nb: 'NP', nb_full: 'Número de pausas', mb: 'PT', mb_full: 'Periodo de trabajo más largo', del_day: 'Borrar los datos del día', del_day_q: "¿Borrar los datos de {0}? No se puede deshacer.", legend: 'Leyenda', wk_btn: 'Semana', mo_btn: 'Mes', prev: 'Anterior', next: 'Siguiente', year_1: '1 año',
       sum_hint: 'La pausa cuenta desde que detienes o pausas el temporizador hasta que reanudas (más de {0} = ausencia, no cuenta).',
     },
   };

@@ -908,6 +908,19 @@
     }
     return Array.from({ length: count }, (_, i) => { const d = new Date(first); d.setDate(d.getDate() + i); return Math.round((d0 - d) / DAY_MS); });
   }
+  // remove everything logged on one day (the parts of a segment that cross the day start/end are cut, not dropped)
+  function deleteDay(o) {
+    const [ds, de] = dayBounds(o);
+    const out = [];
+    for (const x of L.segs) {
+      if (x.e <= ds || x.s >= de) { out.push(x); continue; }
+      if (x.s < ds) out.push({ ...x, e: ds });
+      if (x.e > de) out.push({ ...x, s: de });
+    }
+    L.segs = out;
+    if (o === 0 && L.open) L.open.s = Date.now();   // what is running now starts counting again from this moment
+    saveLog(); refreshToday(); renderSummary();
+  }
   function renderSummary() {
     const st = stats(0);
     const tot = Math.max(1, st.a + st.p);
@@ -942,6 +955,7 @@
     h += `<div class="sub big">${sel}${nav}<span class="lg" tabindex="0" role="button" aria-label="${t('legend')}"><span class="q">?</span><div class="legend">
         <span class="k a"><b>${t('wt')}</b> ${t('wt_full')}</span><span class="k p"><b>${t('bt')}</b> ${t('bt_full')}</span>
         <span><b>${t('nb')}</b> ${t('nb_full')}</span><span class="k a"><b>${t('mb')}</b> ${t('mb_full')}</span></div></span></div>`;
+    h += '<div class="dtable">';
     for (const d of days) {
       const date = dateOf(d.o);
       const wd = date.toLocaleDateString(I18N.locale(), { weekday: 'short' }).replace('.', '');
@@ -950,23 +964,26 @@
       sumViews[d.o] = { t0: sc.t0, span: sc.span, segs: d.segs };
       const tl =d.segs.map((x) => `<i class="${x.t}" style="left:${((x.s - sc.t0) / sc.span) * 100}%;width:${Math.max(((x.e - x.s) / sc.span) * 100, 0.3)}%"></i>`).join('');
       const durs = (type) => d.segs.filter((x) => x.t === type).map((x) => x.e - x.s).sort((u, v) => u - v);
-      const median = (arr) => (arr.length ? (arr.length % 2 ? arr[(arr.length - 1) / 2] : (arr[arr.length / 2 - 1] + arr[arr.length / 2]) / 2) : 0);
-      const br = durs('p'), med = median(durs('a'));
-      h += `<div class="day${d.o < 0 ? ' future' : ''}${compact ? ' compact' : ''}${compact && date.getDay() === 0 ? ' sunrow' : ''}"><span${date.getDay() === 0 ? ' class="sun"' : ''}>${d.o === 0 ? t('today') : `${wd} ${dm}`}</span>
+      const br = durs('p'), med = Math.max(0, ...durs('a'));   // med = longest work stretch of the day
+      h += `<div class="day${d.o === days[0].o ? ' first' : ''}${d.o < 0 ? ' future' : ''}${compact ? ' compact' : ''}${compact && date.getDay() === 0 ? ' sunrow' : ''}"><span${date.getDay() === 0 ? ' class="sun"' : ''}>${d.o === 0 ? t('today') : `${wd} ${dm}`}</span>
         <div class="tl" data-o="${d.o}">${tl}</div>
+        <button type="button" class="del" data-del="${d.o}" data-label="${d.o === 0 ? t('today') : `${wd} ${dm}`}" aria-label="${t('del_day')}" title="${t('del_day')}"${d.segs.length ? '' : ' hidden'}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
         ${compact ? '' : `<div class="dst">${[
           ['a', t('wt'), fmtDur(d.a), t('wt_full'), d.a / 43200e3],
           ['p', t('bt'), fmtDur(d.p), t('bt_full'), d.p / 43200e3],
           ['p', t('nb'), br.length, t('nb_full'), br.length / 8],
-          ['a', t('mb'), med ? fmtDur(med) : '–', t('mb_full'), med / 7200e3],
+          ['a', t('mb'), med ? fmtDur(med) : '–', t('mb_full'), med / 14400e3],
         ].map(([c, ab, v, full, f], i) => `<b class="${c}" title="${full}">${ab} ${v}` + (i === 2
           ? `<em class="seg">${Array.from({ length: 10 }, (_, k) => `<i${k < br.length ? ' class="on"' : ''}></i>`).join('')}</em></b>`
           : `<em><i style="width:${Math.min(1, f) * 100}%"></i></em></b>`)).join('')}</div>`}</div>`;
     }
+    h += '</div>';
     h += `<p class="hint">${t('sum_hint', t('hours_n', S.absence))}</p>`;
     $('#sumBody').innerHTML = h;
   }
   $('#sumBody').addEventListener('click', (e) => {
+    const del = e.target.closest && e.target.closest('button.del');
+    if (del) { if (confirm(t('del_day_q', del.dataset.label))) deleteDay(Number(del.dataset.del)); return; }
     const b = e.target.closest && e.target.closest('.sub.big button');
     if (!b || b.disabled) return;
     if (b.dataset.v) { if (b.dataset.v !== sumView) { sumView = b.dataset.v; sumPage = 0; } }
