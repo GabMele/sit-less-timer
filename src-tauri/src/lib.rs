@@ -182,6 +182,10 @@ async fn show_idle_prompt(
     }
     // grow to full size after the delay: the cards fade out, are resized while invisible, then fade back in.
     // Unless the prompt was closed or replaced meanwhile.
+    // grow_after = 0 means the card never grows (setting turned off)
+    if grow_after == 0 {
+        return Ok(());
+    }
     let handle = app.clone();
     std::thread::spawn(move || {
         std::thread::sleep(Duration::from_millis(grow_after.saturating_sub(PROMPT_DIP_MS)));

@@ -10,7 +10,7 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
-  const DEF = { duration: 25, presets: [25, 55], sound: 'chimes', volume: 0.7, reps: 10, every: 3, onTop: true, keep: 30, absence: 4, theme: 'system', accent: 'teal', mode: 'up', dayStart: 4, dayEnd: 4, autoResume: true, idleMin: 5, promptH: 'right', promptV: 'bottom', promptSound: true, promptSoundId: 'flute' };
+  const DEF = { duration: 25, presets: [25, 55], sound: 'chimes', volume: 0.7, reps: 10, every: 3, onTop: true, keep: 30, absence: 4, theme: 'system', accent: 'teal', mode: 'up', dayStart: 4, dayEnd: 4, autoResume: true, idleMin: 5, promptH: 'right', promptV: 'bottom', promptSound: true, promptGrow: true, promptAfter: 10, promptSoundId: 'flute' };
   const firstRun = localStorage.getItem('timer.settings') === null;   // very first launch: defaults apply and launch at login is switched on
   const S = { ...DEF, ...store.get('timer.settings', {}) };
   if (S.sound !== 'custom' && !Sounds.list.some((x) => x.id === S.sound)) S.sound = DEF.sound;   // sound removed in a previous version
@@ -45,6 +45,8 @@
   if (!['left', 'center', 'right'].includes(S.promptH)) S.promptH = DEF.promptH;
   if (!['top', 'middle', 'bottom'].includes(S.promptV)) S.promptV = DEF.promptV;
   S.promptSound = S.promptSound !== false;
+  S.promptGrow = S.promptGrow !== false;
+  S.promptAfter = clamp(Math.round(Number(S.promptAfter)) || DEF.promptAfter, 1, 25);   // seconds before the card is highlighted (sound / grow)
   if (!Sounds.list.some((x) => x.id === S.promptSoundId && x.group !== 'classic' && x.id !== 'custom')) S.promptSoundId = DEF.promptSoundId;
   S.promptColors = { a: null, b: null, ...(S.promptColors && typeof S.promptColors === 'object' ? S.promptColors : {}) };
   S.reps = clamp(Math.round(Number(S.reps)) || DEF.reps, 1, 999);
@@ -542,9 +544,9 @@
   // 2) Paused by this check (always) or paused by hand + autoResume setting: once away for MIN_BREAK, the first input
   //    restarts the timer (new cycle).
   //    Never from "idle": a deliberate Stop does not restart by itself.
-  const PROMPT_MS = 30000;   // 10 s small card, 10 s growing, 10 s at full size (see idle.js)
+  const PROMPT_MS = 30000;   // total countdown; the card is highlighted (sound and / or grow) after S.promptAfter seconds
   let awayArmed = false, awayStatus = '', awayFrom = 0, lastIdle = 0, idleBusy = false, promptAt = 0;
-  let cueDone = false;   // the 10 s cue was already played for this prompt
+  let cueDone = false;   // the cue was already played for this prompt
   let pausedByIdle = false;   // the current pause was started by the inactivity check: the first input resumes it
   const hex6 = (c) => { c = (c || '').trim().replace('#', ''); if (c.length === 3) c = c.replace(/./g, '$&$&'); return c; };
   // card colors: a diagonal gradient of two colors (vivid by default, so it stands out on dark and light desktops).
@@ -564,7 +566,7 @@
     return { ca, cb, tx, pl: tx === dark ? light : dark };
   }
   function showPrompt(seconds = PROMPT_MS / 1000) {
-    native.showIdlePrompt({ seconds, end: Date.now() + seconds * 1000, lang: S.lang, h: S.promptH, v: S.promptV, growAfter: 10000, ...promptPalette() });
+    native.showIdlePrompt({ seconds, end: Date.now() + seconds * 1000, lang: S.lang, h: S.promptH, v: S.promptV, growAfter: S.promptGrow ? S.promptAfter * 1000 : 0, ...promptPalette() });
   }
   // gentle cue once the card has started to grow (not immediately): a single soft note, never over an alarm in progress
   const playCue = () => Sounds.play(S.promptSoundId, Math.min(S.volume, 0.5));
@@ -578,7 +580,8 @@
   function endTest() { testTimers.forEach(clearTimeout); testTimers = []; clearInterval(testWatch); testWatch = 0; native.hideIdlePrompt(); }
   function testPrompt() {
     testTimers.forEach(clearTimeout); testTimers = []; clearInterval(testWatch);
-    showPrompt(14);
+    const testSecs = Math.max(14, S.promptAfter + 4);
+    showPrompt(testSecs);
     const t0 = Date.now();
     let prev = null;
     testWatch = setInterval(async () => {
@@ -589,7 +592,7 @@
         prev = idle;
       } catch {}
     }, 250);
-    testTimers = [setTimeout(promptCue, 10000), setTimeout(endTest, 14000)];
+    testTimers = [setTimeout(promptCue, S.promptAfter * 1000), setTimeout(endTest, testSecs * 1000)];
   }
   if (native.onIdleYes) native.onIdleYes(() => { cancelPrompt(); if (testTimers.length) endTest(); });
   setInterval(async () => {
@@ -607,7 +610,7 @@
       if (idle === null || status !== st) return;
       if (askOn) {
         if (promptAt) {
-          if (!cueDone && now - promptAt >= 10000) { cueDone = true; promptCue(); }
+          if (!cueDone && now - promptAt >= S.promptAfter * 1000) { cueDone = true; promptCue(); }
           if (idle < lastIdle) cancelPrompt();                       // input: the user is here
           else if (now - promptAt >= PROMPT_MS) { cancelPrompt(); pause(Math.max(awayFrom, startedAt)); pausedByIdle = true; }
         } else if (idle >= S.idleMin * 60000) {
@@ -786,6 +789,15 @@
       const sSnd = $('#sPromptSnd');
       sSnd.checked = S.promptSound;
       sSnd.addEventListener('change', () => { S.promptSound = sSnd.checked; saveS(); });
+      const sGrow = $('#sPromptGrow'), sAfter = $('#sPromptAfter');
+      sGrow.checked = S.promptGrow;
+      sGrow.addEventListener('change', () => { S.promptGrow = sGrow.checked; saveS(); });
+      sAfter.value = S.promptAfter;
+      sAfter.addEventListener('input', () => {
+        const n = Math.round(Number(sAfter.value));
+        if (sAfter.value !== '' && n >= 1) { S.promptAfter = clamp(n, 1, 25); saveS(); }
+      });
+      sAfter.addEventListener('change', () => { sAfter.value = S.promptAfter; });
       sResume.checked = !!S.autoResume;
       sResume.addEventListener('change', () => { S.autoResume = sResume.checked; saveS(); });
       sIdle.value = S.idleMin;
