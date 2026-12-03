@@ -4,6 +4,15 @@ A minimalist analog timer for Windows that tracks your sitting time automaticall
 
 **Free, no account, no ads, no data collection.** Everything stays on your device.
 
+<p align="center">
+  <img src="store/screenshots/en/1-running.png" alt="Timer running: analog dial, daily bar and goal marker" width="49%">
+  <img src="store/screenshots/en/2-paused.png" alt="On a break: the break arc grows next to the dial" width="49%">
+</p>
+<p align="center">
+  <img src="store/screenshots/en/4-summary.png" alt="Statistics: today, weeks and months" width="49%">
+  <img src="store/screenshots/en/5-idle-card.png" alt="The Are you still there? card" width="49%">
+</p>
+
 ## Features
 
 **Automatic tracking**
@@ -29,7 +38,7 @@ A minimalist analog timer for Windows that tracks your sitting time automaticall
 
 ## Install
 
-Download the installer from the [Releases](../../releases) page, or get it from the Microsoft Store (link coming).
+Download the installer from the [Releases](../../releases) page.
 
 > The installer is not code-signed, so Windows SmartScreen may warn you: choose *More info → Run anyway*.
 
