@@ -136,10 +136,11 @@ Creado por nextquo.com, que desarrolla sitios web y apps a medida.
 
 ## Screenshot (1920×1080, in `store/screenshots/en/`)
 1. Timer in corso con barra della giornata e segnalino dell'obiettivo.
-2. Oltre il tempo: anello arancione sopra il primo.
-3. Riepilogo di oggi e degli ultimi 7 giorni.
-4. Card «Ci sei ancora?».
-5. Impostazioni: card, colori, tema.
-6. Impostazioni: suono, ripetizioni, durate.
-7. Tema chiaro.
-8. Finestra compatta.
+2. In pausa: l'arco viola della pausa cresce accanto al quadrante, con il tempo di pausa e il pulsante Riprendi.
+3. Oltre il tempo: anello arancione sopra il primo.
+4. Riepilogo di oggi e degli ultimi 7 giorni.
+5. Card «Ci sei ancora?».
+6. Impostazioni: card, colori, tema.
+7. Impostazioni: suono, ripetizioni, durate.
+8. Tema chiaro.
+9. Finestra compatta.
