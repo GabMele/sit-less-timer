@@ -13,7 +13,7 @@ Prezzo: Gratis (piano 1)
 **Descrizione**
 Un timer analogico, minimale, che traccia in automatico quanto stai seduto e ti ricorda di alzarti.
 
-• Tracciamento automatico: si accorge quando ti allontani dal PC, conta quel tempo come pausa e riparte da solo quando torni. Nessun pulsante da premere. Legge solo da quanto tempo non c'è input, mai cosa scrivi.
+• Tracciamento automatico: si accorge quando ti allontani dal PC, conta quel tempo come pausa e riparte da solo quando torni e parte da solo appena muovi mouse o tastiera. Nessun pulsante da premere. Legge solo da quanto tempo non c'è input, mai cosa scrivi.
 • Quadrante analogico: vedi a colpo d'occhio da quanto sei seduto, senza dover leggere cifre. Un'ora con anelli concentrici: se continui a stare seduto aggiunge un anello per ogni ora in più. Segnalino dell'obiettivo, durate rapide (25′, 55′ o la tua), tempo trascorso o rimanente.
 • Promemoria dolci: suoni sintetizzati ripetuti ogni pochi minuti finché non ti alzi. 32 suoni, con 13 melodie classiche di pubblico dominio, oppure un tuo suono; volume, ripetizioni e intervallo regolabili.
 • Statistiche sempre visibili: la barra della giornata sotto il quadrante mostra tempo attivo e pause, poi riepilogo di oggi, poi settimane e mesi da sfogliare con il periodo di lavoro più lungo, cronologia fino a 1 anno ed esportazione in CSV.
@@ -24,6 +24,8 @@ Un timer analogico, minimale, che traccia in automatico quanto stai seduto e ti 
 Realizzato da nextquo.com, che crea siti e app su misura.
 
 **Novità:**
+• Avvio automatico: a timer fermo, parte da solo al primo uso di tastiera o mouse (opzionale; non parte mentre usi la finestra del timer né subito dopo uno Stop).
+• Card «Ci sei ancora?» più configurabile: dopo quanti secondi viene evidenziata, suono dolce facoltativo e ingrandimento facoltativo, con pulsante di prova.
 • Statistiche rinnovate: ogni giorno ha la barra oraria e, sotto, tempo di lavoro, tempo di pausa, numero di pause e periodo di lavoro più lungo, ciascuno con la sua barra. Puoi cancellare i dati di un singolo giorno con il cestino.
 • Sfoglia per settimana (da lunedì) o per mese con le frecce, fino a un anno indietro. Nella vista mensile le righe sono compatte e le domeniche evidenziate.
 • Nuova impostazione «Assenza dopo» (4 ore di default): una pausa più lunga non conta come pausa.
@@ -43,7 +45,7 @@ Realizzato da nextquo.com, che crea siti e app su misura.
 **Description**
 A minimalist analog timer that tracks your sitting time automatically and reminds you to get up.
 
-• Automatic tracking: it notices when you step away from your PC, counts that time as a break and restarts by itself when you're back. No buttons to press. It only reads how long it has been since the last input, never what you type.
+• Automatic tracking: it notices when you step away from your PC, counts that time as a break and restarts by itself when you're back, and starts by itself on your first keyboard or mouse input. No buttons to press. It only reads how long it has been since the last input, never what you type.
 • Analog dial: see at a glance how long you've been sitting, no digits to read. One hour with concentric rings; if you keep sitting it adds a ring for every extra hour. Goal marker, quick durations (25′, 55′ or your own), elapsed or remaining time.
 • Gentle reminders: synthesized sounds that repeat every few minutes until you get up. 32 sounds, including 13 public-domain classical melodies, or your own sound; volume, repeats and interval are adjustable.
 • Always-visible stats: the daily bar under the dial shows active time and breaks, plus a summary for today, then weeks and months you can browse with the longest work stretch, history kept up to 1 year and CSV export.
@@ -54,6 +56,8 @@ A minimalist analog timer that tracks your sitting time automatically and remind
 Made by nextquo.com, which builds custom websites and apps.
 
 **What's new:**
+• Automatic start: with the timer stopped, it starts by itself on your first keyboard or mouse input (optional; it does not start while you use the timer window, nor right after a Stop).
+• More configurable "Are you still there?" card: how many seconds before it is highlighted, optional soft sound and optional enlarging, with a test button.
 • Redesigned statistics: each day has a time-of-day bar and, below it, work time, break time, number of breaks and the longest work stretch, each with its own bar. You can delete a single day's data with the trash icon.
 • Browse by week (from Monday) or by month with the arrows, up to a year back. The month view uses compact rows and highlights Sundays.
 • New "Away after" setting (4 hours by default): a longer break does not count as a break.
@@ -73,7 +77,7 @@ Made by nextquo.com, which builds custom websites and apps.
 **Description**
 Un minuteur analogique minimaliste qui suit automatiquement votre temps assis et vous rappelle de vous lever.
 
-• Suivi automatique : il détecte quand vous vous éloignez du PC, compte ce temps comme une pause et redémarre tout seul à votre retour. Aucun bouton à presser. Il lit seulement le temps écoulé depuis la dernière saisie, jamais ce que vous tapez.
+• Suivi automatique : il détecte quand vous vous éloignez du PC, compte ce temps comme une pause et redémarre tout seul à votre retour et démarre dès la première saisie au clavier ou à la souris. Aucun bouton à presser. Il lit seulement le temps écoulé depuis la dernière saisie, jamais ce que vous tapez.
 • Cadran analogique : voyez d'un coup d'œil depuis combien de temps vous êtes assis, sans avoir à lire de chiffres. Une heure avec des anneaux concentriques ; si vous restez assis, il ajoute un anneau par heure supplémentaire. Repère d'objectif, durées rapides (25′, 55′ ou la vôtre), temps écoulé ou restant.
 • Rappels doux : sons synthétisés répétés toutes les quelques minutes jusqu'à ce que vous vous leviez. 32 sons, dont 13 mélodies classiques du domaine public, ou votre propre son ; volume, répétitions et intervalle réglables.
 • Statistiques toujours visibles : la barre de la journée sous le cadran montre le temps actif et les pauses, avec un résumé d'aujourd'hui, puis des semaines et des mois à parcourir avec la plus longue période de travail, un historique jusqu'à 1 an et un export CSV.
@@ -84,6 +88,8 @@ Un minuteur analogique minimaliste qui suit automatiquement votre temps assis et
 Réalisé par nextquo.com, qui crée des sites web et des applications sur mesure.
 
 **Nouveautés :**
+• Démarrage automatique : minuteur arrêté, il démarre tout seul à la première saisie au clavier ou à la souris (facultatif ; il ne démarre pas pendant que vous utilisez la fenêtre du minuteur, ni juste après un Stop).
+• Carte « Vous êtes toujours là ? » plus configurable : délai avant la mise en évidence, son doux facultatif et agrandissement facultatif, avec un bouton d'essai.
 • Statistiques repensées : chaque jour a sa barre horaire et, dessous, temps de travail, temps de pause, nombre de pauses et plus longue période de travail, chacun avec sa barre. Vous pouvez supprimer les données d'un seul jour avec la corbeille.
 • Parcourez par semaine (à partir du lundi) ou par mois avec les flèches, jusqu'à un an en arrière. La vue mensuelle utilise des lignes compactes et met les dimanches en évidence.
 • Nouveau réglage « Absence après » (4 heures par défaut) : une pause plus longue n'est pas comptée comme pause.
@@ -103,7 +109,7 @@ Réalisé par nextquo.com, qui crée des sites web et des applications sur mesur
 **Descripción**
 Un temporizador analógico minimalista que registra automáticamente el tiempo que pasas sentado y te recuerda levantarte.
 
-• Seguimiento automático: detecta cuándo te alejas del PC, cuenta ese tiempo como descanso y se reinicia solo cuando vuelves. Sin botones que pulsar. Solo lee cuánto tiempo pasó desde la última entrada, nunca lo que escribes.
+• Seguimiento automático: detecta cuándo te alejas del PC, cuenta ese tiempo como descanso y se reinicia solo cuando vuelves y arranca solo con la primera entrada de teclado o ratón. Sin botones que pulsar. Solo lee cuánto tiempo pasó desde la última entrada, nunca lo que escribes.
 • Esfera analógica: ve de un vistazo cuánto llevas sentado, sin tener que leer cifras. Una hora con anillos concéntricos; si sigues sentado, añade un anillo por cada hora extra. Marcador de objetivo, duraciones rápidas (25′, 55′ o la tuya), tiempo transcurrido o restante.
 • Avisos suaves: sonidos sintetizados que se repiten cada pocos minutos hasta que te levantes. 32 sonidos, con 13 melodías clásicas de dominio público, o un sonido tuyo; volumen, repeticiones e intervalo ajustables.
 • Estadísticas siempre visibles: la barra del día bajo la esfera muestra el tiempo activo y las pausas, con resumen de hoy, luego semanas y meses que puedes recorrer con el periodo de trabajo más largo, historial de hasta 1 año y exportación a CSV.
@@ -114,6 +120,8 @@ Un temporizador analógico minimalista que registra automáticamente el tiempo q
 Creado por nextquo.com, que desarrolla sitios web y apps a medida.
 
 **Novedades:**
+• Inicio automático: con el temporizador detenido, arranca solo con la primera entrada de teclado o ratón (opcional; no arranca mientras usas la ventana del temporizador ni justo después de un Stop).
+• Tarjeta «¿Sigues ahí?» más configurable: segundos hasta resaltarla, sonido suave opcional y ampliación opcional, con botón de prueba.
 • Estadísticas renovadas: cada día tiene su barra horaria y, debajo, tiempo de trabajo, tiempo de pausa, número de pausas y periodo de trabajo más largo, cada uno con su barra. Puedes borrar los datos de un solo día con la papelera.
 • Recorre por semana (desde el lunes) o por mes con las flechas, hasta un año atrás. La vista mensual usa filas compactas y resalta los domingos.
 • Nuevo ajuste «Ausencia tras» (4 horas por defecto): una pausa más larga no cuenta como pausa.

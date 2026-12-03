@@ -7,7 +7,7 @@ A minimalist analog timer for Windows that tracks your sitting time automaticall
 ## Features
 
 **Automatic tracking**
-- **Notices when you step away.** If you stop touching the keyboard and mouse for a few minutes (5 by default), an *Are you still there?* card appears on every monitor, small at first and then bigger, with a countdown. Move the mouse and it goes away; otherwise the timer pauses and the minutes you were away count as a break, not as sitting. When you come back, the first input restarts the timer by itself (optional for manual pauses too). It only reads *how long it has been* since the last input, never what you type.
+- **Notices when you step away.** If you stop touching the keyboard and mouse for a few minutes (5 by default), an *Are you still there?* card appears on every monitor, small at first and then bigger, with a countdown. Move the mouse and it goes away; otherwise the timer pauses and the minutes you were away count as a break, not as sitting. When you come back, the first input restarts the timer by itself (optional for manual pauses too). With the timer stopped, the first keyboard or mouse input starts it, so there is no button to press (optional; it never starts while you are using the timer window, and not right after you press Stop). It only reads *how long it has been* since the last input, never what you type.
 - **Breaks reset the cycle.** While paused, a break arc grows next to the dial and the dial shows how long the break has lasted, with a Resume button; resuming after 10 s or more restarts the dial from zero (shorter pauses are ignored).
 
 **Analog dial**
@@ -22,7 +22,7 @@ A minimalist analog timer for Windows that tracks your sitting time automaticall
 - **Daily bar and summary.** A bar under the dial shows the whole day (activity and breaks, between the day start and end you set). The summary covers today, then weeks (Monday to Sunday) and months you can browse with the arrows, with work time, break time, number of breaks and the longest work stretch per day, and you can delete a single day with the trash icon. History is kept up to 1 year, a break longer than the "Away after" setting (4 hours by default) counts as an absence, and you can export it as CSV. A backup file (statistics + settings) lets you move to another PC or reinstall without losing history.
 
 **Customization**
-- Colors for work, break and overtime; light / dark / system theme and 6 accent colors; *Are you still there?* card position, two-color gradient and optional soft sound (with a test button); UI in English, Italian, French and Spanish.
+- Colors for work, break and overtime; light / dark / system theme and 6 accent colors; *Are you still there?* card position, two-color gradient, when it gets highlighted (delay, enlarging and optional soft sound, with a test button); UI in English, Italian, French and Spanish.
 
 **Window**
 - Compact and resizable, optional always-on-top and launch at Windows startup, remembers its position, taskbar progress and window flashing when time is up.

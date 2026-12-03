@@ -10,7 +10,7 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
-  const DEF = { duration: 25, presets: [25, 55], sound: 'chimes', volume: 0.7, reps: 10, every: 3, onTop: true, keep: 30, absence: 4, theme: 'system', accent: 'teal', mode: 'up', dayStart: 4, dayEnd: 4, autoResume: true, idleMin: 5, promptH: 'right', promptV: 'bottom', promptSound: true, promptGrow: true, promptAfter: 10, promptSoundId: 'flute' };
+  const DEF = { duration: 25, presets: [25, 55], sound: 'chimes', volume: 0.7, reps: 10, every: 3, onTop: true, keep: 30, absence: 4, theme: 'system', accent: 'teal', mode: 'up', dayStart: 4, dayEnd: 4, autoResume: true, autoStart: true, idleMin: 5, promptH: 'right', promptV: 'bottom', promptSound: true, promptGrow: true, promptAfter: 10, promptSoundId: 'flute' };
   const firstRun = localStorage.getItem('timer.settings') === null;   // very first launch: defaults apply and launch at login is switched on
   const S = { ...DEF, ...store.get('timer.settings', {}) };
   if (S.sound !== 'custom' && !Sounds.list.some((x) => x.id === S.sound)) S.sound = DEF.sound;   // sound removed in a previous version
@@ -110,6 +110,7 @@
   }
   function stop() {
     if (status === 'idle') return;
+    stoppedByUser = true;   // no auto-start until the user has been away (see inactivity detection)
     acc = 0; alertIdx = 0;
     setStatus('idle');
     seg('p');
@@ -453,7 +454,7 @@
     chipsEl.innerHTML = '';
     for (const p of S.presets) {
       const b = document.createElement('button');
-      b.className = 'chip'; b.textContent = p + ' min'; b.dataset.v = p;
+      b.className = 'chip'; b.textContent = p + 'min'; b.dataset.v = p;
       b.addEventListener('click', () => setDuration(p));
       chipsEl.appendChild(b);
     }
@@ -468,7 +469,7 @@
     const preset = S.presets.includes(S.duration);
     chipsEl.querySelectorAll('.chip[data-v]').forEach((c) => c.classList.toggle('on', Number(c.dataset.v) === S.duration));
     otherBtn.classList.toggle('on', !preset);
-    otherBtn.textContent = '✎ ' + (preset ? t('other') : S.duration + ' min');
+    otherBtn.textContent = '✎ ' + (preset ? t('other') : S.duration + 'min');
     if (document.activeElement !== durIn) durIn.value = S.duration;
   }
   function openEdit() {
@@ -543,10 +544,12 @@
   //    input, so the away time is not counted as sitting. Reading without touching anything is safe: the card is shown.
   // 2) Paused by this check (always) or paused by hand + autoResume setting: once away for MIN_BREAK, the first input
   //    restarts the timer (new cycle).
-  //    Never from "idle": a deliberate Stop does not restart by itself.
+  // 3) Idle (ready) + autoStart setting: the first input starts the timer. Not while this window is focused, and not
+  //    right after a deliberate Stop (the user must be away for MIN_BREAK first).
   const PROMPT_MS = 30000;   // total countdown; the card is highlighted (sound and / or grow) after S.promptAfter seconds
   let awayArmed = false, awayStatus = '', awayFrom = 0, lastIdle = 0, idleBusy = false, promptAt = 0;
   let cueDone = false;   // the cue was already played for this prompt
+  let stoppedByUser = false;  // a deliberate Stop: auto-start stays off until the user has been away for MIN_BREAK
   let pausedByIdle = false;   // the current pause was started by the inactivity check: the first input resumes it
   const hex6 = (c) => { c = (c || '').trim().replace('#', ''); if (c.length === 3) c = c.replace(/./g, '$&$&'); return c; };
   // card colors: a diagonal gradient of two colors (vivid by default, so it stands out on dark and light desktops).
@@ -600,7 +603,8 @@
     const askOn = S.idleMin > 0 && status === 'running';
     if (status !== 'paused') pausedByIdle = false;
     const resumeOn = (S.autoResume || pausedByIdle) && status === 'paused';
-    if (!askOn && !resumeOn) { cancelPrompt(); awayArmed = false; return; }
+    const startOn = S.autoStart && status === 'idle';
+    if (!askOn && !resumeOn && !startOn) { cancelPrompt(); awayArmed = false; lastIdle = null; return; }
     if (idleBusy) return;
     idleBusy = true;
     try {
@@ -608,7 +612,12 @@
       const idle = await native.idleMs();
       const now = Date.now();
       if (idle === null || status !== st) return;
-      if (askOn) {
+      if (startOn) {
+        if (idle >= MIN_BREAK) stoppedByUser = false;
+        // first input from the ready state starts the timer; input while the timer window itself is focused is just
+        // the user using the app, and right after a deliberate Stop the user must first be away
+        if (!stoppedByUser && lastIdle !== null && idle < lastIdle && !document.hasFocus()) start();
+      } else if (askOn) {
         if (promptAt) {
           if (!cueDone && now - promptAt >= S.promptAfter * 1000) { cueDone = true; promptCue(); }
           if (idle < lastIdle) cancelPrompt();                       // input: the user is here
@@ -798,6 +807,10 @@
         if (sAfter.value !== '' && n >= 1) { S.promptAfter = clamp(n, 1, 25); saveS(); }
       });
       sAfter.addEventListener('change', () => { sAfter.value = S.promptAfter; });
+      const sStart = $('#sStart');
+      $('#rowStart').hidden = false;
+      sStart.checked = !!S.autoStart;
+      sStart.addEventListener('change', () => { S.autoStart = sStart.checked; saveS(); });
       sResume.checked = !!S.autoResume;
       sResume.addEventListener('change', () => { S.autoResume = sResume.checked; saveS(); });
       sIdle.value = S.idleMin;
