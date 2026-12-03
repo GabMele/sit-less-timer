@@ -236,9 +236,24 @@ pub fn run() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             None,
         ))
+        // The frameless window has no maximize button, so a maximized window could not be restored: it is never
+        // maximized (Win+Up, dragging to the top edge, restoring from the taskbar or a saved maximized state).
+        .on_window_event(|window, event| {
+            if window.label() == "main" {
+                if let tauri::WindowEvent::Resized(_) = event {
+                    if window.is_maximized().unwrap_or(false) {
+                        let _ = window.unmaximize();
+                    }
+                }
+            }
+        })
         .setup(move |app| {
-            if first_launch {
-                if let Some(w) = app.get_webview_window("main") {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.set_maximizable(false);
+                if w.is_maximized().unwrap_or(false) {
+                    let _ = w.unmaximize();
+                }
+                if first_launch {
                     let _ = w.set_size(LogicalSize::new(START_SIZE.0, START_SIZE.1));
                 }
             }

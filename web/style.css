@@ -127,6 +127,9 @@ body[data-status="idle"] .hand, body[data-status="idle"] .sec { display: none; }
 #durEdit[hidden], #chips[hidden] { display: none; }
 .chip.step { min-width: max(22px, 6.8cqmin); padding: 0; font-size: max(12px, 4.2cqmin); }
 .chip.other:not(.on) { color: var(--dim); }
+/* very small window: "25min" becomes "25m", so the chips do not run into the dial */
+.u-short { display: none; }
+@container (max-width: 185px) { .u-long { display: none; } .u-short { display: inline; } }
 #durIn { border: 1.5px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); color: var(--fg-strong); }
 #durIn:hover { background: color-mix(in srgb, var(--accent) 18%, var(--bg)); }
 #durIn:focus { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }

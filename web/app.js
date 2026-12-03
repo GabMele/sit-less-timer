@@ -450,11 +450,12 @@
   /* ---------- duration ---------- */
   const chipsEl = $('#chips'), durIn = $('#durIn'), durEdit = $('#durEdit');
   let otherBtn, prevDur = S.duration;
+  const MIN_UNIT = '<span class="u-long">min</span><span class="u-short">m</span>';   // the unit shrinks to "m" in a very small window (see style.css)
   function buildChips() {
     chipsEl.innerHTML = '';
     for (const p of S.presets) {
       const b = document.createElement('button');
-      b.className = 'chip'; b.textContent = p + 'min'; b.dataset.v = p;
+      b.className = 'chip'; b.innerHTML = p + MIN_UNIT; b.dataset.v = p;
       b.addEventListener('click', () => setDuration(p));
       chipsEl.appendChild(b);
     }
@@ -469,7 +470,7 @@
     const preset = S.presets.includes(S.duration);
     chipsEl.querySelectorAll('.chip[data-v]').forEach((c) => c.classList.toggle('on', Number(c.dataset.v) === S.duration));
     otherBtn.classList.toggle('on', !preset);
-    otherBtn.textContent = '✎ ' + (preset ? t('other') : S.duration + 'min');
+    otherBtn.innerHTML = '✎ ' + (preset ? t('other') : S.duration + MIN_UNIT);
     if (document.activeElement !== durIn) durIn.value = S.duration;
   }
   function openEdit() {
@@ -544,11 +545,13 @@
   //    input, so the away time is not counted as sitting. Reading without touching anything is safe: the card is shown.
   // 2) Paused by this check (always) or paused by hand + autoResume setting: once away for MIN_BREAK, the first input
   //    restarts the timer (new cycle).
-  // 3) Idle (ready) + autoStart setting: the first input starts the timer. Not while this window is focused, and not
+  // 3) Idle (ready) + autoStart setting: the first input starts the timer. Not for input on this window, and not
   //    right after a deliberate Stop (the user must be away for MIN_BREAK first).
   const PROMPT_MS = 30000;   // total countdown; the card is highlighted (sound and / or grow) after S.promptAfter seconds
   let awayArmed = false, awayStatus = '', awayFrom = 0, lastIdle = 0, idleBusy = false, promptAt = 0;
   let cueDone = false;   // the cue was already played for this prompt
+  let lastLocalInput = 0;     // last keyboard / mouse event received by this window (the system-wide idle time cannot tell where it came from)
+  for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel']) window.addEventListener(ev, () => { lastLocalInput = Date.now(); }, { capture: true, passive: true });
   let stoppedByUser = false;  // a deliberate Stop: auto-start stays off until the user has been away for MIN_BREAK
   let pausedByIdle = false;   // the current pause was started by the inactivity check: the first input resumes it
   const hex6 = (c) => { c = (c || '').trim().replace('#', ''); if (c.length === 3) c = c.replace(/./g, '$&$&'); return c; };
@@ -614,9 +617,9 @@
       if (idle === null || status !== st) return;
       if (startOn) {
         if (idle >= MIN_BREAK) stoppedByUser = false;
-        // first input from the ready state starts the timer; input while the timer window itself is focused is just
-        // the user using the app, and right after a deliberate Stop the user must first be away
-        if (!stoppedByUser && lastIdle !== null && idle < lastIdle && !document.hasFocus()) start();
+        // first input from the ready state starts the timer; input made on the timer window itself is just the user
+        // using the app (not counted), and right after a deliberate Stop the user must first be away
+        if (!stoppedByUser && lastIdle !== null && idle < lastIdle && now - lastLocalInput > 1500) start();
       } else if (askOn) {
         if (promptAt) {
           if (!cueDone && now - promptAt >= S.promptAfter * 1000) { cueDone = true; promptCue(); }
