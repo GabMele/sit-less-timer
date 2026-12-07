@@ -77,6 +77,83 @@ fn idle_ms() -> Option<u64> {
     }
 }
 
+/// PC sleep / modern standby / screen off, reported to the page as the event "power-sleep" with the moment it
+/// happened (epoch ms), so a running timer can pause from that moment and the sleep is not counted as work.
+/// The OS gives the process only a couple of seconds before suspending it (and the WebView with it): the event may
+/// therefore reach the page only after wake-up, which is why it carries its own timestamp.
+/// - PBT_APMSUSPEND: classic sleep / hibernate, and Modern Standby once the Desktop Activity Moderator suspends the
+///   app (registering also opts the process in to that notification).
+/// - console display off: Modern Standby turns the screen off right away, but can keep apps running for a while
+///   before suspending them; the screen going off is the first sign the user has left.
+/// "power-wake" is emitted on resume and when the screen comes back on.
+#[cfg(windows)]
+mod power {
+    use std::ffi::c_void;
+    use std::sync::OnceLock;
+    use tauri::{AppHandle, Emitter};
+    use windows_sys::Win32::System::Power::{
+        PowerRegisterSuspendResumeNotification, PowerSettingRegisterNotification, DEVICE_NOTIFY_SUBSCRIBE_PARAMETERS,
+        POWERBROADCAST_SETTING,
+    };
+    use windows_sys::Win32::System::SystemServices::GUID_CONSOLE_DISPLAY_STATE;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        DEVICE_NOTIFY_CALLBACK, PBT_APMRESUMEAUTOMATIC, PBT_APMRESUMESUSPEND, PBT_APMSUSPEND, PBT_POWERSETTINGCHANGE,
+    };
+
+    static APP: OnceLock<AppHandle> = OnceLock::new();
+
+    fn now_ms() -> u64 {
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+    }
+
+    fn send(name: &str) {
+        if let Some(app) = APP.get() {
+            let _ = app.emit(name, now_ms());
+        }
+    }
+
+    unsafe extern "system" fn on_power(_ctx: *const c_void, kind: u32, setting: *const c_void) -> u32 {
+        match kind {
+            PBT_APMSUSPEND => send("power-sleep"),
+            PBT_APMRESUMEAUTOMATIC | PBT_APMRESUMESUSPEND => send("power-wake"),
+            PBT_POWERSETTINGCHANGE if !setting.is_null() => {
+                // SAFETY: for PBT_POWERSETTINGCHANGE the OS passes a valid POWERBROADCAST_SETTING
+                let s = &*(setting as *const POWERBROADCAST_SETTING);
+                let g = &s.PowerSetting;
+                let c = &GUID_CONSOLE_DISPLAY_STATE;
+                if g.data1 == c.data1 && g.data2 == c.data2 && g.data3 == c.data3 && g.data4 == c.data4 && s.DataLength >= 1 {
+                    // 0 = off, 1 = on, 2 = dimmed (dimmed is not a sleep)
+                    match s.Data[0] {
+                        0 => send("power-sleep"),
+                        1 => send("power-wake"),
+                        _ => {}
+                    }
+                }
+            }
+            _ => {}
+        }
+        0
+    }
+
+    pub fn watch(app: AppHandle) {
+        if APP.set(app).is_err() {
+            return;
+        }
+        // the parameters must stay valid for as long as the registration exists (the whole app lifetime)
+        let params: &'static mut DEVICE_NOTIFY_SUBSCRIBE_PARAMETERS =
+            Box::leak(Box::new(DEVICE_NOTIFY_SUBSCRIBE_PARAMETERS { Callback: Some(on_power), Context: std::ptr::null_mut() }));
+        let recipient = params as *mut DEVICE_NOTIFY_SUBSCRIBE_PARAMETERS as *mut c_void;
+        let mut h1: *mut c_void = std::ptr::null_mut();
+        let mut h2: *mut c_void = std::ptr::null_mut();
+        // SAFETY: recipient points to a leaked (never freed) DEVICE_NOTIFY_SUBSCRIBE_PARAMETERS, as the API requires
+        // for DEVICE_NOTIFY_CALLBACK; the handles are never unregistered (they live as long as the process).
+        unsafe {
+            PowerRegisterSuspendResumeNotification(DEVICE_NOTIFY_CALLBACK, recipient, &mut h1);
+            PowerSettingRegisterNotification(&GUID_CONSOLE_DISPLAY_STATE, DEVICE_NOTIFY_CALLBACK, recipient, &mut h2);
+        }
+    }
+}
+
 // "Are you still there?" card: full logical size, the fraction of it used while the card is "small",
 // and the distance from the work-area edge of each monitor.
 // The window itself is resized (small, then full size) instead of scaling its content: window-border tools
@@ -248,6 +325,8 @@ pub fn run() {
             }
         })
         .setup(move |app| {
+            #[cfg(windows)]
+            power::watch(app.handle().clone());
             if let Some(w) = app.get_webview_window("main") {
                 let _ = w.set_maximizable(false);
                 if w.is_maximized().unwrap_or(false) {

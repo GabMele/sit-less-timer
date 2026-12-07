@@ -417,14 +417,25 @@
   // would count the whole night as work. The loop ticks every 500 ms (at most ~60 s when the window is throttled in
   // the background): a longer gap means the machine was asleep. The timer then pauses retroactively from the last
   // tick, so the sleep counts as a break, and the first input resumes it (like an inactivity pause).
+  // The desktop app also gets the OS notifications (see onPowerSleep below), which catch Modern Standby too: there the
+  // app can keep ticking slowly for a while with the screen off, so the gap alone may never exceed SLEEP_GAP.
   const SLEEP_GAP = 120000;
   let lastLoopAt = Date.now();
+  // pause a running timer from the moment `at` (sleep or screen off), so that time is a break, not work.
+  // The first input afterwards resumes it, as after an inactivity pause.
+  function pauseForSleep(at) {
+    if (status !== 'running' || at < startedAt) return;   // `at` before the current run: the timer was restarted after waking up
+    cancelPrompt();
+    pause(Math.min(at, Date.now()));
+    pausedByIdle = true;
+    sleepAt = at;
+  }
   // new day (configured start hour): a paused timer goes back to idle, so the dial and the break counter start from zero.
   // A running timer is left alone (late-night work); the statistics are split at the day start anyway.
   let dayKey = dayBounds(0)[0], dayKeyStart = S.dayStart;
   function checkClock() {
     const now = Date.now();
-    if (now - lastLoopAt > SLEEP_GAP && status === 'running') { pause(lastLoopAt); pausedByIdle = true; }
+    if (now - lastLoopAt > SLEEP_GAP) pauseForSleep(lastLoopAt);
     lastLoopAt = now;
     const k = dayBounds(0)[0];
     if (S.dayStart === dayKeyStart && k > dayKey && status === 'paused') {
@@ -554,6 +565,7 @@
   for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel']) window.addEventListener(ev, () => { lastLocalInput = Date.now(); }, { capture: true, passive: true });
   let stoppedByUser = false;  // a deliberate Stop: auto-start stays off until the user has been away for MIN_BREAK
   let pausedByIdle = false;   // the current pause was started by the inactivity check: the first input resumes it
+  let sleepAt = 0;            // the current pause was started by sleep / screen off at this moment (0 = not)
   const hex6 = (c) => { c = (c || '').trim().replace('#', ''); if (c.length === 3) c = c.replace(/./g, '$&$&'); return c; };
   // card colors: a diagonal gradient of two colors (vivid by default, so it stands out on dark and light desktops).
   // The text color (dark or white) is the one with the better worst-case contrast against both colors, and the plate
@@ -600,11 +612,12 @@
     }, 250);
     testTimers = [setTimeout(promptCue, S.promptAfter * 1000), setTimeout(endTest, testSecs * 1000)];
   }
+  if (native.onPowerSleep) native.onPowerSleep(pauseForSleep);
   if (native.onIdleYes) native.onIdleYes(() => { cancelPrompt(); if (testTimers.length) endTest(); });
   setInterval(async () => {
     if (!native.idleMs) return;
     const askOn = S.idleMin > 0 && status === 'running';
-    if (status !== 'paused') pausedByIdle = false;
+    if (status !== 'paused') { pausedByIdle = false; sleepAt = 0; }
     const resumeOn = (S.autoResume || pausedByIdle) && status === 'paused';
     const startOn = S.autoStart && status === 'idle';
     if (!askOn && !resumeOn && !startOn) { cancelPrompt(); awayArmed = false; lastIdle = null; return; }
@@ -628,6 +641,10 @@
         } else if (idle >= S.idleMin * 60000) {
           awayFrom = now - idle; promptAt = now; cueDone = false; showPrompt();
         }
+      } else if (sleepAt) {
+        // paused by sleep / screen off: the first input made at least MIN_BREAK after it (e.g. waking the PC) resumes.
+        // Input right around the sleep moment (the keys or click that put the PC to sleep) does not.
+        if (now - idle > sleepAt + MIN_BREAK) { sleepAt = 0; start(); }
       } else {
         if (awayArmed && awayStatus !== status) awayArmed = false;   // status changed meanwhile: the away period is void
         if (idle >= MIN_BREAK) {
