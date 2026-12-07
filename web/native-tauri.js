@@ -37,6 +37,8 @@
       hideTimer = setTimeout(() => T.core.invoke('hide_idle_prompt').catch(() => {}), 450);
     },
     onIdleYes: (cb) => T.event.listen('idle-yes', cb),
+    // PC sleep / modern standby / screen off (Rust power watcher); cb gets the moment it happened (epoch ms)
+    onPowerSleep: (cb) => T.event.listen('power-sleep', (e) => cb(Number(e.payload) || Date.now())),
     progress: (v, mode) => {
       if (v < 0) return w.setProgressBar({ status: 'none' });
       const status = mode === 'error' ? 'error' : mode === 'paused' ? 'paused' : 'normal';
