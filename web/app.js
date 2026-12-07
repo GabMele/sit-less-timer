@@ -228,7 +228,8 @@
     const vMs = down ? (over ? el - Tms : Tms - el) : el;
     const m = vMs / 60000;
     const n = Math.max(Math.floor((down && !over ? 0 : m) / 60), Math.ceil(T / 60) - 1) + 1;
-    const step = Math.min(10, 44 / n), th = step * 0.88, thin = th * 0.4;
+    // three stroke weights: elapsed (th) > planned time (thin) > rest of the hour (hair), so the target reads at a glance
+    const step = Math.min(10, 44 / n), th = step * 0.88, thin = th * 0.4, hair = th * 0.2;
     const rad = (i) => 86 - th / 2 - i * step;
     let out = '';
     for (let i = 0; i < n; i++) {
@@ -239,7 +240,7 @@
         if (hi - lo <= 0.0005) return '';
         return `<path class="${cls}" d="${arcPath(r, (lo - a) * 6, (hi - a) * 6)}" stroke-width="${f(w)}"/>`;
       };
-      out += `<circle class="track" r="${r}" stroke-width="${f(thin)}"/>` + seg(0, T, 'plan') +
+      out += `<circle class="track" r="${r}" stroke-width="${f(hair)}"/>` + seg(0, T, 'plan') +
         (down ? (over ? seg(0, m, 'over') : seg(0, m, 'done')) : seg(0, Math.min(m, T), 'done') + seg(T, m, 'over'));
     }
     // goal marker: the line across the ring band at the target minute, plus a triangle in the gap outside the
