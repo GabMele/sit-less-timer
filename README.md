@@ -4,6 +4,8 @@ A minimalist analog timer for Windows that tracks your sitting time automaticall
 
 **Free, no account, no ads, no data collection.** Everything stays on your device.
 
+[Get it from the Microsoft Store](https://apps.microsoft.com/detail/9NZRJ7XV67J0)
+
 <p align="center">
   <img src="store/screenshots/en/1-running.png" alt="Timer running: analog dial, daily bar and goal marker" width="49%">
   <img src="store/screenshots/en/2-paused.png" alt="On a break: the break arc grows next to the dial" width="49%">
@@ -38,9 +40,9 @@ A minimalist analog timer for Windows that tracks your sitting time automaticall
 
 ## Install
 
-Download the installer from the [Releases](../../releases) page.
+Install it from the [Microsoft Store](https://apps.microsoft.com/detail/9NZRJ7XV67J0) (recommended: it is signed and updates itself), or download the installer from the [Releases](../../releases) page.
 
-> The installer is not code-signed, so Windows SmartScreen may warn you: choose *More info → Run anyway*.
+> The standalone installer from Releases is not code-signed, so Windows SmartScreen may warn you: choose *More info → Run anyway*. The Store version does not show this warning.
 
 Requires Windows 10/11 with the WebView2 runtime (already included in Windows 11 and up-to-date Windows 10).
 
