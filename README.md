@@ -8,11 +8,11 @@ A minimalist analog timer for Windows that tracks your sitting time automaticall
 
 <p align="center">
   <img src="store/screenshots/en/1-running.png" alt="Timer running: analog dial, daily bar and goal marker" width="49%">
-  <img src="store/screenshots/en/2-paused.png" alt="On a break: the break arc grows next to the dial" width="49%">
+  <img src="store/screenshots/en/5-paused.png" alt="On a break: the break arc grows next to the dial" width="49%">
 </p>
 <p align="center">
   <img src="store/screenshots/en/4-summary.png" alt="Statistics: today, weeks and months" width="49%">
-  <img src="store/screenshots/en/5-idle-card.png" alt="The Are you still there? card" width="49%">
+  <img src="store/screenshots/en/6-idle-card.png" alt="The Are you still there? card" width="49%">
 </p>
 
 ## Features

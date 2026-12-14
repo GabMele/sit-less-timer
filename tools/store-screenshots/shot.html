@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- Framing page for the Microsoft Store screenshots. Served from the repository root (see render.ps1) and opened
-     as shot.html?scene=<name>. It seeds invented sample data, loads the real web app in an iframe at the size of the
+     as shot.html?scene=<name>&lang=<en|it|fr|es>. It seeds invented sample data, loads the real web app in an iframe at the size of the
      desktop window, and zooms it to fill a 1920x1080 frame. These are NOT captures of the real Windows window. -->
 <html><head><meta charset="utf-8">
 <style>
@@ -11,7 +11,7 @@ iframe{border:0;display:block}
 </style></head><body>
 <div id="win"><iframe id="f"></iframe></div>
 <script>
-const q = new URLSearchParams(location.search), scene = q.get('scene');
+const q = new URLSearchParams(location.search), scene = q.get('scene'), lang = q.get('lang') || 'en';
 const M = 60e3, H = 3600e3, now = Date.now();
 
 // ---- seed: a believable day (ending about 12 minutes ago) and the previous 7 days; kind: a = active, p = break
@@ -31,12 +31,14 @@ plans.forEach((pl, i) => { const d = new Date(now - (i + 1) * 24 * H); d.setHour
 segs.sort((a, b) => a.s - b.s);
 localStorage.setItem('timer.log', JSON.stringify({ segs, open: null, hb: now }));
 localStorage.setItem('timer.settings', JSON.stringify({
-  lang: 'en', theme: scene === 'light' ? 'light' : 'dark', duration: scene === 'overtime' ? 55 : 25, presets: [25, 55],
+  lang, theme: scene === 'light' ? 'light' : 'dark', duration: scene === 'overtime' ? 55 : 25, presets: [25, 55],
+  // the settings scene shows one of the classical melodies, so the Store listing hints at them
+  sound: scene === 'settings' ? 'clCanon' : 'chimes',
 }));
 localStorage.setItem('timer.gripHint', '1');
 
 // ---- window size in CSS px (as in the real app) and the zoom that fills the frame
-const REAL = { compact: [198, 252, 3], idle: [400, 240, 1.5] }[scene] || [340, 432, 2.1];
+const REAL = { idle: [400, 240, 1.5] }[scene] || [340, 432, 2.1];
 const SIZE = [REAL[0] * REAL[2], REAL[1] * REAL[2]];
 const win = document.getElementById('win'), f = document.getElementById('f');
 f.style.width = REAL[0] + 'px'; f.style.height = REAL[1] + 'px';
@@ -47,13 +49,14 @@ win.style.left = (1920 - SIZE[0]) / 2 + 'px'; win.style.top = (1080 - SIZE[1]) /
 if (scene === 'idle') {
   // the "Are you still there?" card is its own page; its fade-in animation does not advance in headless mode
   win.style.borderRadius = '18px'; win.style.background = 'transparent';
-  const end = Date.now() + 23000;
+  // the card counts down to `end`; Edge runs the page for the 40 s of virtual time set in render.ps1, so 17 s remain
+  const end = Date.now() + 57000;
   f.addEventListener('load', () => {
     const st = f.contentDocument.createElement('style');
     st.textContent = '#card{animation:none!important;opacity:1!important}';
     f.contentDocument.head.appendChild(st);
   });
-  f.src = `/web/idle.html?s=30&end=${end}&lang=en&h=right&v=bottom&ca=ff9f1c&cb=e8457c&tx=101616&pl=ffffff`;
+  f.src = `/web/idle.html?s=30&end=${end}&lang=${lang}&h=right&v=bottom&ca=ff9f1c&cb=e8457c&tx=101616&pl=ffffff`;
 } else {
   // stand-in for the desktop shell (window.native), so the window buttons and the inactivity settings are visible;
   // the CSP meta is dropped because the stub is an inline script
@@ -64,15 +67,21 @@ if (scene === 'idle') {
   f.addEventListener('load', () => {
     const w = f.contentWindow, d = f.contentDocument, click = (id) => d.getElementById(id).click();
     d.getElementById('wc').hidden = false; d.getElementById('grip').hidden = false;
-    // start the timer and move its clock forward, so it shows 11 minutes (75 for the overtime scene)
+    // start the timer and run its clock fast until it shows 11 minutes (75 for the overtime scene), then at normal
+    // speed. The clock must not jump: the app treats a gap of more than 2 minutes between ticks as PC sleep and pauses.
+    // At FAST x the 500 ms loop sees steps of about 75 s. render.ps1 gives Edge enough virtual time for this.
     const go = () => {
       click('btnGo');
-      const real = w.Date.now.bind(w.Date); let off = (scene === 'overtime' ? 75 : 11) * M;
-      setTimeout(() => { w.Date.now = () => real() + off; }, 50);
-      // paused scene: pause after 11 minutes, then let a 7-minute break go by
-      if (scene === 'paused') setTimeout(() => { click('btnGo'); off += 7 * M; }, 150);
+      const real = w.Date.now.bind(w.Date), t0 = real(), FAST = 150, target = (scene === 'overtime' ? 75 : 11) * M;
+      let extra = 0;
+      w.Date.now = () => { const r = real() - t0; return t0 + Math.min(r * FAST, target) + Math.max(0, r - target / FAST) + extra; };
+      // paused scene: pause at 11 minutes, then let a 7-minute break go by (a paused timer ignores clock gaps)
+      if (scene === 'paused') {
+        const wait = () => { if (w.Date.now() - t0 >= target) { click('btnGo'); extra += 7 * M; } else setTimeout(wait, 100); };
+        setTimeout(wait, 100);
+      }
     };
-    if (['running', 'paused', 'overtime', 'light', 'compact'].includes(scene)) go();
+    if (['running', 'paused', 'overtime', 'light'].includes(scene)) go();
     if (scene === 'settings' || scene === 'customize') {
       click('btnSet'); const si = d.getElementById('sIdle'); if (si) si.value = '5';
       if (scene === 'customize') setTimeout(() => d.getElementById('grpPrompt').scrollIntoView(), 400);

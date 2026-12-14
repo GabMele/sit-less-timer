@@ -134,13 +134,13 @@ Creado por nextquo.com, que desarrolla sitios web y apps a medida.
 
 ---
 
-## Screenshot (1920×1080, in `store/screenshots/en/`)
+## Screenshot (1920×1080, in `store/screenshots/<lingua>/`: en, it, fr, es; dati di esempio inventati)
+Generati con `tools/store-screenshots/render.ps1`. In Partner Center ogni lingua riceve il proprio set, in quest'ordine.
 1. Timer in corso con barra della giornata e segnalino dell'obiettivo.
-2. In pausa: l'arco viola della pausa cresce accanto al quadrante, con il tempo di pausa e il pulsante Riprendi.
+2. Tema chiaro.
 3. Oltre il tempo: anello arancione sopra il primo.
-4. Riepilogo di oggi e degli ultimi 7 giorni.
-5. Card «Ci sei ancora?».
-6. Impostazioni: card, colori, tema.
-7. Impostazioni: suono, ripetizioni, durate.
-8. Tema chiaro.
-9. Finestra compatta.
+4. Statistiche: riepilogo di oggi, barra della giornata, settimane e mesi.
+5. In pausa: l'arco viola della pausa cresce accanto al quadrante, con il tempo di pausa e il pulsante Riprendi.
+6. Card «Ci sei ancora?».
+7. Impostazioni: suono (una melodia classica), ripetizioni, durate.
+8. Impostazioni: card «Ci sei ancora?», avvio automatico.
