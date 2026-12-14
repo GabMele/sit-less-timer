@@ -18,21 +18,14 @@ Un timer analogico, minimale, che traccia in automatico quanto stai seduto e ti 
 • Promemoria dolci: suoni sintetizzati ripetuti ogni pochi minuti finché non ti alzi. 32 suoni, con 13 melodie classiche di pubblico dominio, oppure un tuo suono; volume, ripetizioni e intervallo regolabili.
 • Statistiche sempre visibili: la barra della giornata sotto il quadrante mostra tempo attivo e pause, poi riepilogo di oggi, poi settimane e mesi da sfogliare con il periodo di lavoro più lungo, cronologia fino a 1 anno ed esportazione in CSV.
 • Molto personalizzabile: colori di lavoro, pausa e tempo extra, tema chiaro, scuro o di sistema, 6 colori d'accento, orari di inizio e fine giornata, e la card «Ci sei ancora?» (posizione, sfumatura, suono).
-• Finestra compatta e ridimensionabile, sempre in primo piano se vuoi, avvio con Windows, avanzamento nella barra delle applicazioni.
+• Finestra compatta e ridimensionabile, che può restare sempre in primo piano; si avvia con Windows; una piccola barra sotto l'icona nella barra delle applicazioni mostra il tempo trascorso (gialla in pausa, rossa a tempo scaduto).
 • Gratis, nessun account, nessuna pubblicità, nessuna raccolta di dati: tutto resta sul tuo dispositivo. In italiano, inglese, francese e spagnolo.
 
 Realizzato da nextquo.com, che crea siti e app su misura.
 
 **Novità:**
-• Avvio automatico: a timer fermo, parte da solo al primo uso di tastiera o mouse (opzionale; non parte mentre usi la finestra del timer né subito dopo uno Stop).
-• Card «Ci sei ancora?» più configurabile: dopo quanti secondi viene evidenziata, suono dolce facoltativo e ingrandimento facoltativo, con pulsante di prova.
-• Statistiche rinnovate: ogni giorno ha la barra oraria e, sotto, tempo di lavoro, tempo di pausa, numero di pause e periodo di lavoro più lungo, ciascuno con la sua barra. Puoi cancellare i dati di un singolo giorno con il cestino.
-• Sfoglia per settimana (da lunedì) o per mese con le frecce, fino a un anno indietro. Nella vista mensile le righe sono compatte e le domeniche evidenziate.
-• Nuova impostazione «Assenza dopo» (4 ore di default): una pausa più lunga non conta come pausa.
-• Se il PC va in sospensione mentre il timer corre, la notte non viene più contata come lavoro: il timer va in pausa da quando il PC si è fermato. All'inizio della nuova giornata un timer in pausa torna a zero.
-• «Conserva statistiche» ora arriva fino a 1 anno.
-• Per default: sempre in primo piano, ripartenza al primo input dopo una pausa e avvio con Windows (al primo avvio).
-• Barre più sottili, vista a tabella con evidenziazione della riga, legenda con il «?» e sigle tradotte (TL/TP, WT/BT, TT/TP).
+• Se il PC va in sospensione o in standby mentre il timer corre, quel tempo non viene più contato come lavoro: il timer va in pausa dal momento in cui il PC si è fermato.
+• Quadrante più leggibile: il resto dell'ora è disegnato più sottile, così il tempo pianificato risalta.
 
 **Parole chiave:** timer, pausa, seduto, sedentarietà, pomodoro, focus, promemoria, analogico
 
@@ -50,21 +43,14 @@ A minimalist analog timer that tracks your sitting time automatically and remind
 • Gentle reminders: synthesized sounds that repeat every few minutes until you get up. 32 sounds, including 13 public-domain classical melodies, or your own sound; volume, repeats and interval are adjustable.
 • Always-visible stats: the daily bar under the dial shows active time and breaks, plus a summary for today, then weeks and months you can browse with the longest work stretch, history kept up to 1 year and CSV export.
 • Highly customizable: colors for work, break and overtime, light, dark or system theme, 6 accent colors, day start and end times, and the "Are you still there?" card (position, gradient, sound).
-• Compact, resizable window, always on top if you want, launch at Windows startup, progress in the taskbar.
+• Compact, resizable window that can stay always on top; starts with Windows; a small bar under the taskbar icon shows the elapsed time (yellow when paused, red when time is up).
 • Free, no account, no ads, no data collection: everything stays on your device. Available in English, Italian, French and Spanish.
 
 Made by nextquo.com, which builds custom websites and apps.
 
 **What's new:**
-• Automatic start: with the timer stopped, it starts by itself on your first keyboard or mouse input (optional; it does not start while you use the timer window, nor right after a Stop).
-• More configurable "Are you still there?" card: how many seconds before it is highlighted, optional soft sound and optional enlarging, with a test button.
-• Redesigned statistics: each day has a time-of-day bar and, below it, work time, break time, number of breaks and the longest work stretch, each with its own bar. You can delete a single day's data with the trash icon.
-• Browse by week (from Monday) or by month with the arrows, up to a year back. The month view uses compact rows and highlights Sundays.
-• New "Away after" setting (4 hours by default): a longer break does not count as a break.
-• If the PC goes to sleep while the timer is running, the night is no longer counted as work: the timer pauses from the moment the PC stopped. At the start of a new day a paused timer goes back to zero.
-• "Keep statistics" now goes up to 1 year.
-• By default: always on top, restart on the first input after a break, and launch at Windows startup (on first run).
-• Thinner bars, a "?" legend and translated abbreviations (WT/BT, TL/TP, TT/TP).
+• If the PC goes to sleep or standby while the timer is running, that time is no longer counted as work: the timer pauses from the moment the PC stopped.
+• Clearer dial: the rest of the hour is drawn thinner, so your planned time stands out.
 
 **Keywords:** timer, break, sitting, sedentary, pomodoro, focus, reminder, analog
 
@@ -82,21 +68,14 @@ Un minuteur analogique minimaliste qui suit automatiquement votre temps assis et
 • Rappels doux : sons synthétisés répétés toutes les quelques minutes jusqu'à ce que vous vous leviez. 32 sons, dont 13 mélodies classiques du domaine public, ou votre propre son ; volume, répétitions et intervalle réglables.
 • Statistiques toujours visibles : la barre de la journée sous le cadran montre le temps actif et les pauses, avec un résumé d'aujourd'hui, puis des semaines et des mois à parcourir avec la plus longue période de travail, un historique jusqu'à 1 an et un export CSV.
 • Très personnalisable : couleurs du travail, de la pause et du dépassement, thème clair, sombre ou système, 6 couleurs d'accent, début et fin de journée, et la carte « Vous êtes toujours là ? » (position, dégradé, son).
-• Fenêtre compacte et redimensionnable, toujours au premier plan si vous voulez, lancement avec Windows, progression dans la barre des tâches.
+• Fenêtre compacte et redimensionnable, qui peut rester au premier plan ; démarre avec Windows ; une petite barre sous l'icône de la barre des tâches montre le temps écoulé (jaune en pause, rouge quand le temps est écoulé).
 • Gratuit, sans compte, sans publicité, sans collecte de données : tout reste sur votre appareil. En français, anglais, italien et espagnol.
 
 Réalisé par nextquo.com, qui crée des sites web et des applications sur mesure.
 
 **Nouveautés :**
-• Démarrage automatique : minuteur arrêté, il démarre tout seul à la première saisie au clavier ou à la souris (facultatif ; il ne démarre pas pendant que vous utilisez la fenêtre du minuteur, ni juste après un Stop).
-• Carte « Vous êtes toujours là ? » plus configurable : délai avant la mise en évidence, son doux facultatif et agrandissement facultatif, avec un bouton d'essai.
-• Statistiques repensées : chaque jour a sa barre horaire et, dessous, temps de travail, temps de pause, nombre de pauses et plus longue période de travail, chacun avec sa barre. Vous pouvez supprimer les données d'un seul jour avec la corbeille.
-• Parcourez par semaine (à partir du lundi) ou par mois avec les flèches, jusqu'à un an en arrière. La vue mensuelle utilise des lignes compactes et met les dimanches en évidence.
-• Nouveau réglage « Absence après » (4 heures par défaut) : une pause plus longue n'est pas comptée comme pause.
-• Si le PC se met en veille pendant que le minuteur tourne, la nuit n'est plus comptée comme du travail : le minuteur se met en pause à partir du moment où le PC s'est arrêté. Au début d'une nouvelle journée, un minuteur en pause revient à zéro.
-• « Conserver les statistiques » va maintenant jusqu'à 1 an.
-• Par défaut : toujours au premier plan, relance à la première saisie après une pause et lancement au démarrage de Windows (au premier lancement).
-• Barres plus fines, légende avec « ? » et abréviations traduites (TT/TP, WT/BT, TL/TP).
+• Si le PC se met en veille pendant que le minuteur tourne, ce temps n'est plus compté comme du travail : le minuteur se met en pause à partir du moment où le PC s'est arrêté.
+• Cadran plus lisible : le reste de l'heure est dessiné plus fin, pour que le temps prévu ressorte.
 
 **Mots-clés :** minuteur, pause, assis, sédentarité, pomodoro, concentration, rappel, analogique
 
@@ -114,21 +93,14 @@ Un temporizador analógico minimalista que registra automáticamente el tiempo q
 • Avisos suaves: sonidos sintetizados que se repiten cada pocos minutos hasta que te levantes. 32 sonidos, con 13 melodías clásicas de dominio público, o un sonido tuyo; volumen, repeticiones e intervalo ajustables.
 • Estadísticas siempre visibles: la barra del día bajo la esfera muestra el tiempo activo y las pausas, con resumen de hoy, luego semanas y meses que puedes recorrer con el periodo de trabajo más largo, historial de hasta 1 año y exportación a CSV.
 • Muy personalizable: colores de trabajo, descanso y tiempo extra, tema claro, oscuro o del sistema, 6 colores de acento, inicio y fin del día, y la tarjeta «¿Sigues ahí?» (posición, degradado, sonido).
-• Ventana compacta y redimensionable, siempre visible si quieres, inicio con Windows, progreso en la barra de tareas.
+• Ventana compacta y redimensionable, que puede quedar siempre visible; se inicia con Windows; una pequeña barra bajo el icono de la barra de tareas muestra el tiempo transcurrido (amarilla en pausa, roja cuando se acaba el tiempo).
 • Gratis, sin cuenta, sin publicidad, sin recopilación de datos: todo se queda en tu dispositivo. En español, inglés, francés e italiano.
 
 Creado por nextquo.com, que desarrolla sitios web y apps a medida.
 
 **Novedades:**
-• Inicio automático: con el temporizador detenido, arranca solo con la primera entrada de teclado o ratón (opcional; no arranca mientras usas la ventana del temporizador ni justo después de un Stop).
-• Tarjeta «¿Sigues ahí?» más configurable: segundos hasta resaltarla, sonido suave opcional y ampliación opcional, con botón de prueba.
-• Estadísticas renovadas: cada día tiene su barra horaria y, debajo, tiempo de trabajo, tiempo de pausa, número de pausas y periodo de trabajo más largo, cada uno con su barra. Puedes borrar los datos de un solo día con la papelera.
-• Recorre por semana (desde el lunes) o por mes con las flechas, hasta un año atrás. La vista mensual usa filas compactas y resalta los domingos.
-• Nuevo ajuste «Ausencia tras» (4 horas por defecto): una pausa más larga no cuenta como pausa.
-• Si el PC se suspende mientras el temporizador corre, la noche ya no se cuenta como trabajo: el temporizador se pausa desde el momento en que el PC se detuvo. Al empezar un nuevo día, un temporizador en pausa vuelve a cero.
-• «Conservar estadísticas» ahora llega hasta 1 año.
-• Por defecto: siempre en primer plano, reinicio con la primera entrada tras una pausa e inicio con Windows (en el primer arranque).
-• Barras más finas, leyenda con «?» y abreviaturas traducidas (TT/TP, WT/BT, TL/TP).
+• Si el PC entra en suspensión mientras el temporizador corre, ese tiempo ya no se cuenta como trabajo: el temporizador se pausa desde el momento en que el PC se detuvo.
+• Esfera más clara: el resto de la hora se dibuja más fino, para que el tiempo previsto destaque.
 
 **Palabras clave:** temporizador, pausa, sentado, sedentarismo, pomodoro, concentración, recordatorio, analógico
 
