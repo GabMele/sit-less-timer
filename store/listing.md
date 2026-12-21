@@ -24,8 +24,9 @@ Un timer analogico, minimale, che traccia in automatico quanto stai seduto e ti 
 Realizzato da nextquo.com, che crea siti e app su misura.
 
 **Novità:**
-• Se il PC va in sospensione o in standby mentre il timer corre, quel tempo non viene più contato come lavoro: il timer va in pausa dal momento in cui il PC si è fermato.
-• Quadrante più leggibile: il resto dell'ora è disegnato più sottile, così il tempo pianificato risalta.
+• Il timer resta davvero sempre in primo piano: se Windows toglie la priorità (per esempio dopo la sospensione), viene ripristinata da sola.
+• L'assenza viene rilevata con puntualità anche quando la finestra è coperta da altre app.
+• Nelle Informazioni: link per valutare l'app nello Store; i link a nextquo.com e Ko-fi ora si aprono.
 
 **Parole chiave:** timer, pausa, seduto, sedentarietà, pomodoro, focus, promemoria, analogico
 
@@ -49,8 +50,9 @@ A minimalist analog timer that tracks your sitting time automatically and remind
 Made by nextquo.com, which builds custom websites and apps.
 
 **What's new:**
-• If the PC goes to sleep or standby while the timer is running, that time is no longer counted as work: the timer pauses from the moment the PC stopped.
-• Clearer dial: the rest of the hour is drawn thinner, so your planned time stands out.
+• The timer now reliably stays on top: if Windows drops that priority (for example after sleep), it is restored automatically.
+• Time away is detected on schedule even when the window is covered by other apps.
+• In About: a link to rate the app in the Store; the nextquo.com and Ko-fi links now open.
 
 **Keywords:** timer, break, sitting, sedentary, pomodoro, focus, reminder, analog
 
@@ -74,8 +76,9 @@ Un minuteur analogique minimaliste qui suit automatiquement votre temps assis et
 Réalisé par nextquo.com, qui crée des sites web et des applications sur mesure.
 
 **Nouveautés :**
-• Si le PC se met en veille pendant que le minuteur tourne, ce temps n'est plus compté comme du travail : le minuteur se met en pause à partir du moment où le PC s'est arrêté.
-• Cadran plus lisible : le reste de l'heure est dessiné plus fin, pour que le temps prévu ressorte.
+• Le minuteur reste vraiment au premier plan : si Windows retire cette priorité (par exemple après la mise en veille), elle est rétablie automatiquement.
+• L'absence est détectée à temps même lorsque la fenêtre est masquée par d'autres applications.
+• Dans À propos : un lien pour noter l'application dans le Store ; les liens vers nextquo.com et Ko-fi s'ouvrent désormais.
 
 **Mots-clés :** minuteur, pause, assis, sédentarité, pomodoro, concentration, rappel, analogique
 
@@ -99,8 +102,9 @@ Un temporizador analógico minimalista que registra automáticamente el tiempo q
 Creado por nextquo.com, que desarrolla sitios web y apps a medida.
 
 **Novedades:**
-• Si el PC entra en suspensión mientras el temporizador corre, ese tiempo ya no se cuenta como trabajo: el temporizador se pausa desde el momento en que el PC se detuvo.
-• Esfera más clara: el resto de la hora se dibuja más fino, para que el tiempo previsto destaque.
+• El temporizador se mantiene de verdad siempre visible: si Windows le quita esa prioridad (por ejemplo tras la suspensión), se restablece sola.
+• La ausencia se detecta a tiempo incluso cuando la ventana queda tapada por otras aplicaciones.
+• En Acerca de: un enlace para valorar la app en la Store; los enlaces a nextquo.com y Ko-fi ya se abren.
 
 **Palabras clave:** temporizador, pausa, sentado, sedentarismo, pomodoro, concentración, recordatorio, analógico
 
