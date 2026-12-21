@@ -6,15 +6,16 @@
   const ok = (c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
   let hideTimer = 0;
   window.native = {
-    setOnTop: (v) => w.setAlwaysOnTop(!!v),
+    // Rust command: applies the setting and keeps the window on top even if Windows drops the style (watchdog)
+    setOnTop: (v) => T.core.invoke('keep_on_top', { on: !!v }),
     getOnTop: () => w.isAlwaysOnTop(),
     openExternal: (u) => {
       try {
         const x = new URL(u);
         if (x.protocol === 'https:' && ['nextquo.com', 'www.nextquo.com', 'ko-fi.com'].includes(x.hostname)) T.opener.openUrl(x.href);
-      } catch {}
         // the Store's rating dialog for this app (only this exact link)
         else if (x.href === 'ms-windows-store://review/?ProductId=9NZRJ7XV67J0') T.opener.openUrl(x.href);
+      } catch {}
     },
     // launch at Windows login (the OS registry is the source of truth, not localStorage)
     getAutostart: () => T.autostart.isEnabled(),

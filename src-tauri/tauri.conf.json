@@ -7,7 +7,7 @@
   "app": {
     "withGlobalTauri": true,
     "windows": [
-      { "label": "main", "title": "Sit-less Timer", "width": 218, "height": 277, "minWidth": 178, "minHeight": 227, "decorations": false, "backgroundColor": "#000000" }
+      { "label": "main", "title": "Sit-less Timer", "width": 218, "height": 277, "minWidth": 178, "minHeight": 227, "decorations": false, "backgroundColor": "#000000", "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows" }
     ],
     "security": {
       "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"

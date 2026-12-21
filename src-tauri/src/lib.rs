@@ -1,7 +1,50 @@
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 use tauri::{Emitter, LogicalSize, Manager, Monitor, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
+
+// WebView2 browser flags. A covered or hidden window would otherwise be throttled by the browser engine to one timer
+// tick per minute: the inactivity check, the sleep detection and the clock would all run late (or not at all).
+// Every window that shares the WebView2 data folder must use exactly these flags, and the "main" window in
+// tauri.conf.json (additionalBrowserArgs) must carry the same string: keep the two in sync.
+const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows";
+
+// The user setting "always on top" as last sent by the page; the watchdog below keeps the window in that state.
+static WANT_TOP: AtomicBool = AtomicBool::new(false);
+
+/// Applies the "always on top" setting and remembers it for the watchdog.
+#[tauri::command]
+fn keep_on_top(app: tauri::AppHandle, on: bool) {
+    WANT_TOP.store(on, Ordering::SeqCst);
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.set_always_on_top(on);
+    }
+}
+
+/// Windows can silently drop the topmost style (wake from Modern Standby, display changes, lock screen...), and the
+/// window then ends up behind other apps. Every few seconds the real style is checked and, if it is missing while the
+/// setting is on, set again. The window toolkit caches the flag and would ignore a plain "set to true", hence off + on.
+#[cfg(windows)]
+fn spawn_on_top_watchdog(app: tauri::AppHandle) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetWindowLongW, GWL_EXSTYLE, WS_EX_TOPMOST};
+    std::thread::spawn(move || loop {
+        std::thread::sleep(Duration::from_secs(5));
+        if !WANT_TOP.load(Ordering::SeqCst) {
+            continue;
+        }
+        let Some(w) = app.get_webview_window("main") else { continue };
+        if !w.is_visible().unwrap_or(false) || w.is_minimized().unwrap_or(false) {
+            continue;
+        }
+        let Ok(hwnd) = w.hwnd() else { continue };
+        // SAFETY: plain getter on a window handle that belongs to this process
+        let ex = unsafe { GetWindowLongW(hwnd.0 as *mut std::ffi::c_void, GWL_EXSTYLE) } as u32;
+        if ex & WS_EX_TOPMOST == 0 {
+            let _ = w.set_always_on_top(false);
+            let _ = w.set_always_on_top(true);
+        }
+    });
+}
 
 // First-launch window size (the minimum is 178x227, see tauri.conf.json).
 // The width/height in tauri.conf.json are not applied on Windows (the OS default size is used),
@@ -251,6 +294,7 @@ async fn show_idle_prompt(
             .shadow(false)
             .resizable(false)
             .always_on_top(true)
+            .additional_browser_args(BROWSER_ARGS)
             .skip_taskbar(true)
             .focused(false)
             .build()
@@ -308,7 +352,7 @@ pub fn run() {
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![save_text_file, open_text_file, idle_ms, show_idle_prompt, hide_idle_prompt])
+        .invoke_handler(tauri::generate_handler![save_text_file, open_text_file, idle_ms, show_idle_prompt, hide_idle_prompt, keep_on_top])
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             None,
@@ -326,7 +370,10 @@ pub fn run() {
         })
         .setup(move |app| {
             #[cfg(windows)]
-            power::watch(app.handle().clone());
+            {
+                power::watch(app.handle().clone());
+                spawn_on_top_watchdog(app.handle().clone());
+            }
             if let Some(w) = app.get_webview_window("main") {
                 let _ = w.set_maximizable(false);
                 if w.is_maximized().unwrap_or(false) {
