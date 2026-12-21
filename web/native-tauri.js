@@ -13,6 +13,8 @@
         const x = new URL(u);
         if (x.protocol === 'https:' && ['nextquo.com', 'www.nextquo.com', 'ko-fi.com'].includes(x.hostname)) T.opener.openUrl(x.href);
       } catch {}
+        // the Store's rating dialog for this app (only this exact link)
+        else if (x.href === 'ms-windows-store://review/?ProductId=9NZRJ7XV67J0') T.opener.openUrl(x.href);
     },
     // launch at Windows login (the OS registry is the source of truth, not localStorage)
     getAutostart: () => T.autostart.isEnabled(),
